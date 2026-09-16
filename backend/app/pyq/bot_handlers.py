@@ -157,7 +157,7 @@ async def handle_user_stats_command(chat_id: str) -> None:
         "📊 <b>YOUR PREPARATION STATS</b>\n",
         f"• Total Questions Attempted: <b>{total}</b>",
         f"• Overall Accuracy: <b>{acc}%</b>",
-        f"• Weak Areas (<60% accuracy): <b>{weak}</b>\n",
+        f"• Weak Areas (&lt;60% accuracy): <b>{weak}</b>\n",
         "<b>Topic Breakdown:</b>",
     ]
 
@@ -165,7 +165,7 @@ async def handle_user_stats_command(chat_id: str) -> None:
         lines.append(f"  - {t['topic']}: {t['accuracy']}% ({t['correct']}/{t['attempts']})")
 
     lines.append("\n🎯 <i>Send /practice to drill questions targeted at your weak areas!</i>")
-    await _send("\n".join(lines))
+    await _send("\n".join(lines), chat_id=chat_id)
 
 
 # ─── OIR & SSB Interactive Handlers ──────────────────────────────────────────
