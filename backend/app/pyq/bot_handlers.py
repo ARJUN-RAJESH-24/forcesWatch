@@ -28,7 +28,7 @@ async def handle_practice_command(chat_id: str, exam_code: str = "CDS") -> None:
     )
 
     if not questions:
-        await _send("⚠️ No practice questions available in the question bank yet.")
+        await _send("⚠️ No practice questions available in the question bank yet.", chat_id=chat_id)
         return
 
     q = questions[0]
@@ -40,18 +40,30 @@ async def handle_practice_command(chat_id: str, exam_code: str = "CDS") -> None:
         f"<b>(B)</b> {q.option_b}\n"
         f"<b>(C)</b> {q.option_c}\n"
         f"<b>(D)</b> {q.option_d}\n\n"
-        f"<i>To answer, send:</i> <code>/ans {q.id} A</code> (or B, C, D)"
+        f"<i>Tap your answer below 👇</i>"
     )
-    await _send(msg)
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "🅰️ (A)", "callback_data": f"ans:{q.id}:A:{exam_code}"},
+                {"text": "🅱️ (B)", "callback_data": f"ans:{q.id}:B:{exam_code}"},
+            ],
+            [
+                {"text": "🅲 (C)", "callback_data": f"ans:{q.id}:C:{exam_code}"},
+                {"text": "🅳 (D)", "callback_data": f"ans:{q.id}:D:{exam_code}"},
+            ]
+        ]
+    }
+    await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
 
 
-async def handle_answer_submission(chat_id: str, question_id_str: str, chosen_opt: str) -> None:
+async def handle_answer_submission(chat_id: str, question_id_str: str, chosen_opt: str, exam_code: str = "CDS") -> None:
     """Evaluates user answer, saves attempt, and provides official explanation & stats."""
     chosen_opt = chosen_opt.strip().upper()
     try:
         q_uuid = uuid.UUID(question_id_str)
     except Exception:
-        await _send("Invalid question ID format.")
+        await _send("Invalid question ID format.", chat_id=chat_id)
         return
 
     async with AsyncSessionLocal() as session:
@@ -59,7 +71,7 @@ async def handle_answer_submission(chat_id: str, question_id_str: str, chosen_op
             res = await session.execute(select(Question).where(Question.id == q_uuid))
             question = res.scalar_one_or_none()
             if not question:
-                await _send("Question not found.")
+                await _send("Question not found.", chat_id=chat_id)
                 return
 
             correct_ans = (question.correct_answer or "").strip().upper()
@@ -75,17 +87,27 @@ async def handle_answer_submission(chat_id: str, question_id_str: str, chosen_op
             session.add(attempt)
 
     # Prepare response
-    result_icon = "✅ <b>CORRECT!</b>" if is_correct else f"❌ <b>INCORRECT!</b> (Official Answer: <b>{correct_ans}</b>)"
-    explanation_text = f"\n\n📖 <b>Explanation:</b> {question.explanation}" if question.explanation else ""
+    result_icon = "✅ <b>CORRECT!</b>" if is_correct else f"❌ <b>INCORRECT!</b> (Official Answer: <b>({correct_ans})</b>)"
+    explanation_text = f"\n\n📖 <b>Explanation:</b>\n{question.explanation}" if question.explanation else ""
 
     reply = (
         f"{result_icon}\n\n"
         f"🏷️ <b>Topic:</b> {question.topic_name} ({question.subtopic_name or 'General'})\n"
         f"🏛️ <b>Provenance:</b> {question.provenance} (UPSC Official Key)"
-        f"{explanation_text}\n\n"
-        f"<i>Send /practice to attempt the next question!</i>"
+        f"{explanation_text}"
     )
-    await _send(reply)
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": f"➡️ Next {exam_code} Question", "callback_data": f"menu_practice_{exam_code}"},
+                {"text": "📊 Topic Trends", "callback_data": f"trends_{exam_code}"},
+            ],
+            [
+                {"text": "🏠 Main Menu", "callback_data": "menu_main"}
+            ]
+        ]
+    }
+    await _send(reply, chat_id=chat_id, reply_markup=reply_markup)
 
 
 async def handle_trends_command(chat_id: str, exam_code: str = "CDS") -> None:
@@ -1174,6 +1196,19 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         await handle_playlists_command(chat_id, exam)
     elif data == "menu_practice":
         await handle_practice_command(chat_id, "CDS")
+    elif data.startswith("menu_practice_"):
+        exam = data.split("_")[2]
+        await handle_practice_command(chat_id, exam_code=exam)
+    elif data.startswith("ans:"):
+        parts = data.split(":")
+        if len(parts) >= 3:
+            q_id = parts[1]
+            chosen = parts[2]
+            exam = parts[3] if len(parts) > 3 else "CDS"
+            await handle_answer_submission(chat_id, q_id, chosen, exam_code=exam)
+    elif data.startswith("trends_") or data == "menu_trends":
+        exam = data.split("_")[1] if "_" in data and data != "menu_trends" else "CDS"
+        await handle_trends_command(chat_id, exam_code=exam)
     elif data == "menu_oir":
         await handle_oir_command(chat_id, count=20, time_limit=15)
     elif data.startswith("oir_ans:"):
