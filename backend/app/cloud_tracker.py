@@ -171,7 +171,16 @@ async def main() -> None:
         except Exception as err:
             logger.warning(f"Failed to dispatch daily briefing: {err}")
 
-    # 8. Save state
+    # 8. Process any pending interactive Telegram user commands
+    try:
+        from app.pyq.bot_listener import process_pending_updates
+        drained = await process_pending_updates()
+        if drained > 0:
+            logger.info(f"Processed and replied to {drained} pending Telegram user command(s).")
+    except Exception as e:
+        logger.warning(f"Pending updates processing error: {e}")
+
+    # 9. Save state
     save_state(state)
     logger.info("Cloud Tracker finished successfully.")
 

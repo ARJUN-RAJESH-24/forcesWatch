@@ -4,6 +4,12 @@ Handles incoming commands (/practice, /trends, /ssb, /stats, /ans) via Telegram 
 """
 import asyncio
 import logging
+import sys
+from pathlib import Path
+
+# Ensure backend directory is in sys.path
+BASE_DIR = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(BASE_DIR))
 
 import httpx
 
@@ -172,7 +178,45 @@ async def poll_bot() -> None:
                 break
             except Exception as e:
                 logger.error(f"Polling error: {e}")
-                await asyncio.sleep(3)
+async def process_pending_updates() -> int:
+    """Processes all currently pending Telegram messages in queue and returns count."""
+    if not settings.telegram_bot_token:
+        return 0
+
+    processed_count = 0
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        try:
+            url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/getUpdates"
+            resp = await client.get(url)
+            if resp.status_code == 200:
+                data = resp.json()
+                for update in data.get("result", []):
+                    u_id = update["update_id"]
+                    cb_query = update.get("callback_query")
+                    if cb_query:
+                        cq_id = cb_query.get("id")
+                        cb_data = cb_query.get("data", "")
+                        from_user = cb_query.get("from", {})
+                        chat_id = str(from_user.get("id", ""))
+                        if chat_id and cb_data:
+                            if cq_id:
+                                await answer_callback_query(cq_id)
+                            await handle_callback_query(chat_id, cb_data)
+                            processed_count += 1
+
+                    msg = update.get("message", {})
+                    chat = msg.get("chat", {})
+                    chat_id = str(chat.get("id", ""))
+                    text = msg.get("text", "")
+                    if text and chat_id:
+                        await process_message(chat_id, text)
+                        processed_count += 1
+
+                    await client.get(url, params={"offset": u_id + 1})
+        except Exception as err:
+            logger.error(f"Error processing pending updates: {err}")
+
+    return processed_count
 
 
 if __name__ == "__main__":

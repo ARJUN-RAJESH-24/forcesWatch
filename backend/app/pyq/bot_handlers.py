@@ -488,7 +488,8 @@ async def handle_files_command(chat_id: str, exam_code: str = "ALL") -> None:
 
     if db_papers:
         for p in db_papers[:8]:
-            download = f" — <a href='{p.pdf_source_url}'>Download PDF</a>" if p.pdf_source_url else ""
+            link = p.pdf_url or p.source_url or ""
+            download = f" — <a href='{link}'>Download PDF</a>" if link else ""
             lines.append(f"📄 <b>{p.exam_code} {p.year} [{p.session}]</b> — {p.subject}{download}")
     else:
         official_catalog = [
