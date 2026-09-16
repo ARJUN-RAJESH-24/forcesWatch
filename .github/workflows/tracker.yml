@@ -16,6 +16,11 @@ on:
 permissions:
   contents: write
 
+# Prevent overlapping runs from racing to push state
+concurrency:
+  group: tracker-cloud-sync
+  cancel-in-progress: false
+
 jobs:
   track-and-alert:
     runs-on: ubuntu-latest
@@ -49,15 +54,75 @@ jobs:
       - name: Commit & Push Updated Tracker State
         continue-on-error: true
         run: |
+          if [ ! -f data/tracker_state.json ]; then
+            echo "No state file found to commit."
+            exit 0
+          fi
+
+          # 1. Back up freshly generated tracker state
+          cp data/tracker_state.json /tmp/generated_state.json
+
+          # 2. Configure git identity
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main || true
-          git pull --rebase -X ours origin main || git rebase --abort || true
-          git add data/tracker_state.json || true
-          if ! git diff --staged --quiet; then
+
+          # 3. Pull-merge-push retry loop
+          MAX_RETRIES=5
+          SYNCED=false
+
+          for i in $(seq 1 $MAX_RETRIES); do
+            echo "--- State sync attempt $i of $MAX_RETRIES ---"
+            
+            # Fetch latest remote main branch
+            git fetch origin main || true
+            
+            # Reset branch to clean origin/main
+            git checkout -B main origin/main
+            
+            # Merge remote and local tracker state to never lose any seen notification
+            python3 -c '
+          import json, os
+          gen_p = "/tmp/generated_state.json"
+          cur_p = "data/tracker_state.json"
+          try:
+              with open(gen_p, "r", encoding="utf-8") as f:
+                  gen_data = json.load(f)
+          except Exception:
+              gen_data = {}
+          try:
+              with open(cur_p, "r", encoding="utf-8") as f:
+                  cur_data = json.load(f)
+          except Exception:
+              cur_data = {}
+          merged_seen = sorted(list(set(gen_data.get("seen_notifications", []) + cur_data.get("seen_notifications", []))))
+          gen_data["seen_notifications"] = merged_seen
+          os.makedirs("data", exist_ok=True)
+          with open(cur_p, "w", encoding="utf-8") as f:
+              json.dump(gen_data, f, indent=2)
+          '
+            
+            # Check if there are actual diffs
+            if git diff --quiet data/tracker_state.json; then
+              echo "State is already up to date with origin/main. Nothing to push."
+              SYNCED=true
+              break
+            fi
+            
+            git add data/tracker_state.json
             git commit -m "chore(tracker): sync state [skip ci]" || true
-            for i in 1 2 3; do
-              git pull --rebase -X ours origin main && git push origin main && exit 0 || sleep 2
-            done
+            
+            if git push origin main; then
+              echo "Successfully pushed tracker state to origin/main."
+              SYNCED=true
+              break
+            else
+              echo "Push rejected by remote, backing off before retry $i..."
+              sleep $((i * 2))
+            fi
+          done
+
+          if [ "$SYNCED" != "true" ]; then
+            echo "Notice: Tracker state push deferred to subsequent cycle."
           fi
+          exit 0
 
