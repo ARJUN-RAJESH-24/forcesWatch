@@ -77,8 +77,8 @@ class BaseCrawler(ABC):
             await self._client.aclose()
 
     @retry(
-        stop=stop_after_attempt(3),
-        wait=wait_exponential(multiplier=1, min=2, max=30),
+        stop=stop_after_attempt(2),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
         reraise=True,
     )
     async def _fetch(
