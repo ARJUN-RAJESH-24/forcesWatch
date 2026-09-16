@@ -10,6 +10,11 @@ import sys
 import zipfile
 from pathlib import Path
 
+# Ensure backend directory is in sys.path
+backend_dir = Path(__file__).resolve().parent.parent.parent
+if str(backend_dir) not in sys.path:
+    sys.path.insert(0, str(backend_dir))
+
 import pymupdf
 from sqlalchemy import select
 
@@ -19,7 +24,9 @@ from app.models.oir import OIRDifficulty, OIRQuestion, OIRType, SSBPsychPrompt
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_ZIP_PATH = r"C:\Users\ARJUN\Downloads\SSB.zip"
+PROJECT_ROOT_ZIP = Path(__file__).resolve().parent.parent.parent / "SSB.zip"
+DOWNLOADS_ZIP = Path(r"C:\Users\ARJUN\Downloads\SSB.zip")
+DEFAULT_ZIP_PATH = str(PROJECT_ROOT_ZIP if PROJECT_ROOT_ZIP.exists() else DOWNLOADS_ZIP)
 
 
 def classify_oir_question(text: str) -> tuple[str, str, str]:
@@ -65,17 +72,17 @@ def parse_mock_pdf(pdf_bytes: bytes, filename: str) -> list[dict]:
 
     full_text = "\n".join([page.get_text() for page in doc])
 
-    if "Questions" not in full_text or "Solutions" not in full_text:
+    sol_match = re.search(r"\n\s*Solutions\s*\n", full_text)
+    if not sol_match:
         return []
 
-    parts = full_text.split("Solutions")
-    q_section = parts[0]
-    sol_section = parts[1] if len(parts) > 1 else ""
+    q_section = full_text[:sol_match.start()]
+    sol_section = full_text[sol_match.end():]
 
     # 1. Parse Solutions: matches "<num>.\n<Letter>\nSol.<explanation>"
     sol_pattern = re.compile(
-        r"(?:^|\n)\s*(\d{1,3})\.\s*\n\s*([A-D])\s*\n\s*Sol\.(.*?)(?=(?:\n\s*\d{1,3}\.\s*\n\s*[A-D]\s*\n\s*Sol\.)|\Z)",
-        re.DOTALL,
+        r"(?:^|\n)\s*(\d{1,3})\.\s*\n\s*([A-D])\s*\n\s*(?:Sol\.|Sol\s*:|Explanation:)?\s*(.*?)(?=(?:\n\s*\d{1,3}\.\s*\n\s*[A-D]\s*\n)|\Z)",
+        re.DOTALL | re.IGNORECASE,
     )
     sols_dict: dict[int, tuple[str, str]] = {}
     for m in sol_pattern.finditer(sol_section):
@@ -214,5 +221,5 @@ async def ingest_ssb_zip(zip_path: str = DEFAULT_ZIP_PATH) -> int:
 
 if __name__ == "__main__":
     import asyncio
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     asyncio.run(ingest_ssb_zip())

@@ -28,19 +28,19 @@ class OIREngine:
                 # Fetch questions
                 half = total_questions // 2
                 v_res = await session.execute(
-                    select(OIRQuestion).where(OIRQuestion.oir_type == OIRType.VERBAL.value).limit(half)
+                    select(OIRQuestion).where(OIRQuestion.oir_type == OIRType.VERBAL.value).order_by(func.random()).limit(half)
                 )
                 verbal_qs = list(v_res.scalars().all())
 
                 nv_res = await session.execute(
-                    select(OIRQuestion).where(OIRQuestion.oir_type == OIRType.NON_VERBAL.value).limit(total_questions - len(verbal_qs))
+                    select(OIRQuestion).where(OIRQuestion.oir_type == OIRType.NON_VERBAL.value).order_by(func.random()).limit(total_questions - len(verbal_qs))
                 )
                 non_verbal_qs = list(nv_res.scalars().all())
 
                 selected_questions = verbal_qs + non_verbal_qs
                 # Fallback if specific type count is low
                 if len(selected_questions) < total_questions:
-                    rem_res = await session.execute(select(OIRQuestion).limit(total_questions))
+                    rem_res = await session.execute(select(OIRQuestion).order_by(func.random()).limit(total_questions))
                     selected_questions = list(rem_res.scalars().all())
 
                 test_session = OIRTestSession(
@@ -57,6 +57,27 @@ class OIREngine:
                 await session.flush()
 
                 return test_session, selected_questions
+
+    async def get_next_question(self, session_id: uuid.UUID) -> OIRQuestion | None:
+        """Fetches the next unattempted question for the active session."""
+        async with AsyncSessionLocal() as session:
+            sess_res = await session.execute(
+                select(OIRTestSession).where(OIRTestSession.id == session_id)
+            )
+            test_sess = sess_res.scalar_one_or_none()
+            if not test_sess or test_sess.is_completed:
+                return None
+
+            att_res = await session.execute(
+                select(OIRAttempt.question_id).where(OIRAttempt.session_id == session_id)
+            )
+            attempted_ids = set(att_res.scalars().all())
+
+            q_query = select(OIRQuestion)
+            if attempted_ids:
+                q_query = q_query.where(OIRQuestion.id.not_in(attempted_ids))
+            q_res = await session.execute(q_query.order_by(func.random()).limit(1))
+            return q_res.scalar_one_or_none()
 
     async def record_answer_and_progress(
         self,
@@ -113,6 +134,7 @@ class OIREngine:
                     "explanation": question.explanation,
                     "is_finished": is_finished,
                     "current_score": test_sess.score,
+                    "current_index": test_sess.current_question_index,
                     "total_questions": test_sess.total_questions,
                     "time_taken": round(time_taken_seconds, 1),
                 }

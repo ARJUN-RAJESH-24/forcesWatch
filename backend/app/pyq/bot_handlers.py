@@ -179,7 +179,7 @@ async def handle_oir_command(chat_id: str, count: int = 20, time_limit: int = 15
     )
 
     if not questions:
-        await _send("⚠️ No OIR questions found in the database. Please run the SSB ingestion pipeline.")
+        await _send("⚠️ No OIR questions found in the database. Please run the SSB ingestion pipeline.", chat_id=chat_id)
         return
 
     q = questions[0]
@@ -195,9 +195,21 @@ async def handle_oir_command(chat_id: str, count: int = 20, time_limit: int = 15
         f"<b>C.</b> {q.option_c}\n"
         f"<b>D.</b> {q.option_d}\n"
         f"━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"<i>Submit your answer:</i> <code>/oir_ans {session.id} {q.id} A</code> (or B, C, D)"
+        f"Tap your answer below 👇"
     )
-    await _send(msg)
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "🅰️ Option A", "callback_data": f"oir_ans:{session.id}:{q.id}:A"},
+                {"text": "🅱️ Option B", "callback_data": f"oir_ans:{session.id}:{q.id}:B"},
+            ],
+            [
+                {"text": "🅲 Option C", "callback_data": f"oir_ans:{session.id}:{q.id}:C"},
+                {"text": "🅳 Option D", "callback_data": f"oir_ans:{session.id}:{q.id}:D"},
+            ]
+        ]
+    }
+    await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
 
 
 async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: str, chosen: str) -> None:
@@ -209,7 +221,7 @@ async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: 
         s_id = uuid.UUID(session_id_str)
         q_id = uuid.UUID(question_id_str)
     except Exception:
-        await _send("Invalid session or question ID.")
+        await _send("Invalid session or question ID.", chat_id=chat_id)
         return
 
     res = await engine.record_answer_and_progress(
@@ -220,10 +232,10 @@ async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: 
     )
 
     if "error" in res:
-        await _send(f"Error: {res['error']}")
+        await _send(f"Error: {res['error']}", chat_id=chat_id)
         return
 
-    icon = "✅ <b>CORRECT!</b>" if res["is_correct"] else f"❌ <b>INCORRECT!</b> (Ans: {res['correct_answer']})"
+    icon = "✅ <b>CORRECT!</b>" if res["is_correct"] else f"❌ <b>INCORRECT!</b> (Correct Ans: {res['correct_answer']})"
     exp = f"\n💡 <i>{res['explanation']}</i>" if res.get("explanation") else ""
 
     if res["is_finished"]:
@@ -240,13 +252,43 @@ async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: 
             f"⚡ <b>Average Speed:</b> <b>{report.get('avg_time_per_question')} sec/question</b>\n\n"
             f"⚠️ <b>Diagnosed Weak Areas:</b> {', '.join(report.get('weak_areas', [])) or 'None (Excellent!)'}\n"
         )
-        await _send(report_msg)
+        await _send(report_msg, chat_id=chat_id)
     else:
-        await _send(
-            f"{icon}{exp}\n\n"
-            f"Current Score: <b>{res['current_score']}/{res['total_questions']}</b>\n"
-            f"<i>Send next answer with /oir_ans</i>"
-        )
+        next_q = await engine.get_next_question(s_id)
+        if next_q:
+            curr_idx = res.get("current_index", 1) + 1
+            reply_markup = {
+                "inline_keyboard": [
+                    [
+                        {"text": "🅰️ Option A", "callback_data": f"oir_ans:{s_id}:{next_q.id}:A"},
+                        {"text": "🅱️ Option B", "callback_data": f"oir_ans:{s_id}:{next_q.id}:B"},
+                    ],
+                    [
+                        {"text": "🅲 Option C", "callback_data": f"oir_ans:{s_id}:{next_q.id}:C"},
+                        {"text": "🅳 Option D", "callback_data": f"oir_ans:{s_id}:{next_q.id}:D"},
+                    ]
+                ]
+            }
+            next_msg = (
+                f"{icon}{exp}\n\n"
+                f"━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                f"<b>Question {curr_idx}/{res['total_questions']}</b> [{next_q.oir_type} - {next_q.topic}]\n\n"
+                f"<b>{next_q.question_text}</b>\n\n"
+                f"<b>A.</b> {next_q.option_a}\n"
+                f"<b>B.</b> {next_q.option_b}\n"
+                f"<b>C.</b> {next_q.option_c}\n"
+                f"<b>D.</b> {next_q.option_d}\n"
+                f"━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                f"Score: <b>{res['current_score']}/{res['total_questions']}</b> | Tap your answer below 👇"
+            )
+            await _send(next_msg, chat_id=chat_id, reply_markup=reply_markup)
+        else:
+            await _send(
+                f"{icon}{exp}\n\n"
+                f"Current Score: <b>{res['current_score']}/{res['total_questions']}</b>\n"
+                f"<i>Test session finished or no further questions.</i>",
+                chat_id=chat_id,
+            )
 
 
 async def handle_wat_command(chat_id: str) -> None:
@@ -1092,6 +1134,13 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         await handle_practice_command(chat_id, "CDS")
     elif data == "menu_oir":
         await handle_oir_command(chat_id, count=20, time_limit=15)
+    elif data.startswith("oir_ans:"):
+        parts = data.split(":")
+        if len(parts) == 4:
+            s_id = parts[1]
+            q_id = parts[2]
+            chosen = parts[3]
+            await handle_oir_answer(chat_id, s_id, q_id, chosen)
     elif data == "menu_gk":
         await handle_gk_tip_command(chat_id)
     elif data == "menu_workout":
