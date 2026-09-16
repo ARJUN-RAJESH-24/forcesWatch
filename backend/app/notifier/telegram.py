@@ -75,6 +75,65 @@ async def answer_callback_query(callback_query_id: str, text: str = "") -> None:
         logger.debug(f"Failed to answer callback query: {e}")
 
 
+async def send_telegram_document(
+    chat_id: str,
+    document: str,
+    caption: str = "",
+    filename: str | None = None,
+) -> bool:
+    """Sends a PDF or file document directly into Telegram chat without opening external websites."""
+    if not settings.telegram_bot_token:
+        return False
+    try:
+        import os
+        import httpx
+        url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendDocument"
+
+        if os.path.exists(document):
+            fname = filename or os.path.basename(document)
+            with open(document, "rb") as f:
+                files = {"document": (fname, f, "application/pdf")}
+                data = {"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}
+                async with httpx.AsyncClient(timeout=60.0) as client:
+                    resp = await client.post(url, data=data, files=files)
+                    return resp.is_success
+        else:
+            # 1. Attempt sending by URL directly (fastest for files < 20MB)
+            data = {
+                "chat_id": chat_id,
+                "document": document,
+                "caption": caption,
+                "parse_mode": "HTML",
+            }
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.post(url, data=data)
+                if resp.is_success:
+                    logger.info(f"📄 PDF Document delivered directly to {chat_id}")
+                    return True
+                logger.warning(f"sendDocument by URL failed ({resp.status_code}), downloading and streaming...")
+
+            # 2. Fallback: Download bytes directly and upload as multipart (supports up to 50MB)
+            headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+            async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=60.0) as client:
+                download_resp = await client.get(document)
+                if download_resp.status_code == 200 and len(download_resp.content) > 0:
+                    pdf_bytes = download_resp.content
+                    fname = filename or document.split("/")[-1].split("?")[0] or "Question_Paper.pdf"
+                    if not fname.endswith(".pdf"):
+                        fname += ".pdf"
+                    files = {"document": (fname, pdf_bytes, "application/pdf")}
+                    data = {"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}
+                    resp = await client.post(url, data=data, files=files, timeout=60.0)
+                    if resp.is_success:
+                        logger.info(f"📄 PDF Document streamed successfully to {chat_id}")
+                        return True
+                    else:
+                        logger.error(f"sendDocument stream failed ({resp.status_code}): {resp.text}")
+    except Exception as exc:
+        logger.error(f"Failed to send Telegram document: {exc}")
+    return False
+
+
 
 async def send_new_notification_alert(
     entry_name: str,

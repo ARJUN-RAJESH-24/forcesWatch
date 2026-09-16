@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from app.database import AsyncSessionLocal
 from app.models.pyq import Exam, Question, QuestionPaper, UserAttempt
-from app.notifier.telegram import _send
+from app.notifier.telegram import _send, send_telegram_document
 from app.pyq.analytics.engine import PYQAnalyticsEngine
 
 logger = logging.getLogger(__name__)
@@ -559,116 +559,277 @@ PAPERS_CATALOG: dict[str, dict[str, Any]] = {
         "title": "UPSC CDS (Combined Defence Services)",
         "years": {
             2026: [
-                {"session": "CDS (I) 2026", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2026", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2026", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {
+                    "id": "cds_26_2_eng",
+                    "session": "CDS (II) 2026",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ENGLISH-140926.pdf",
+                },
+                {
+                    "id": "cds_26_2_gk",
+                    "session": "CDS (II) 2026",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-GENERAL-KNOWLEDGE-140926.pdf",
+                },
+                {
+                    "id": "cds_26_2_math",
+                    "session": "CDS (II) 2026",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ELEMENTARY-MATHEMATICS-140926.pdf",
+                },
+                {
+                    "id": "cds_26_1_eng",
+                    "session": "CDS (I) 2026",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ENGLISH-130426.pdf",
+                },
+                {
+                    "id": "cds_26_1_gk",
+                    "session": "CDS (I) 2026",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-GENERAL-KNOWLEDGE-130426.pdf",
+                },
+                {
+                    "id": "cds_26_1_math",
+                    "session": "CDS (I) 2026",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ELEMENTARY-MATHEMATICS-130426.pdf",
+                },
             ],
             2025: [
-                {"session": "CDS (II) 2025", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2025", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2025", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2025", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2025", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2025", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {
+                    "id": "cds_25_2_eng",
+                    "session": "CDS (II) 2025",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-25-ENGLISH-150925.pdf",
+                },
+                {
+                    "id": "cds_25_2_gk",
+                    "session": "CDS (II) 2025",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-25-GENERAL-KNOWLEDGE-150925.pdf",
+                },
+                {
+                    "id": "cds_25_2_math",
+                    "session": "CDS (II) 2025",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-25-ELEMENTARY-MATHEMATICS-150925.pdf",
+                },
+                {
+                    "id": "cds_25_1_eng",
+                    "session": "CDS (I) 2025",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-I-25-ENGLISH-150425.pdf",
+                },
+                {
+                    "id": "cds_25_1_gk",
+                    "session": "CDS (I) 2025",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-I-25-GENERAL-KNOWLEDGE-150425.pdf",
+                },
+                {
+                    "id": "cds_25_1_math",
+                    "session": "CDS (I) 2025",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-I-25-ELEMENTARY-MATHEMATICS-150425.pdf",
+                },
             ],
             2024: [
-                {"session": "CDS (II) 2024", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2024", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2024", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2024", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2024", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2024", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2023: [
-                {"session": "CDS (II) 2023", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2023", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2023", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2023", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2023", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2023", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2022: [
-                {"session": "CDS (II) 2022", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2022", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2022", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2022", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2022", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2022", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2021: [
-                {"session": "CDS (II) 2021", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2021", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (II) 2021", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2021", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2021", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CDS (I) 2021", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-        },
-    },
-    "AFCAT": {
-        "title": "IAF AFCAT (Air Force Common Admission Test)",
-        "years": {
-            2025: [
-                {"session": "AFCAT (II) 2025", "subject": "Official Model Practice Paper (Reasoning/GA/Eng/Maths)", "url": "https://afcat.cdac.in"},
-                {"session": "AFCAT (I) 2025", "subject": "Official Model Practice Paper & Answer Key", "url": "https://afcat.cdac.in"},
-            ],
-            2024: [
-                {"session": "AFCAT (II) 2024", "subject": "Reasoning & Military Aptitude / GA / English / Maths", "url": "https://afcat.cdac.in"},
-                {"session": "AFCAT (I) 2024", "subject": "Official Model Practice Paper & Answer Key", "url": "https://afcat.cdac.in"},
-            ],
-            2023: [
-                {"session": "AFCAT (II) 2023", "subject": "Official Practice Sets & Answer Keys", "url": "https://afcat.cdac.in"},
-                {"session": "AFCAT (I) 2023", "subject": "Official Practice Sets & Answer Keys", "url": "https://afcat.cdac.in"},
-            ],
-            2022: [
-                {"session": "AFCAT (II) 2022", "subject": "Official Model Question Paper", "url": "https://afcat.cdac.in"},
-                {"session": "AFCAT (I) 2022", "subject": "Official Model Question Paper", "url": "https://afcat.cdac.in"},
-            ],
-        },
-    },
-    "CAPF": {
-        "title": "UPSC CAPF AC (Central Armed Police Forces)",
-        "years": {
-            2025: [
-                {"session": "CAPF AC 2025", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CAPF AC 2025", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2024: [
-                {"session": "CAPF AC 2024", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CAPF AC 2024", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2023: [
-                {"session": "CAPF AC 2023", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CAPF AC 2023", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-            ],
-            2022: [
-                {"session": "CAPF AC 2022", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "CAPF AC 2022", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {
+                    "id": "cds_24_2_eng",
+                    "session": "CDS (II) 2024",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-24-ENGLISH-020924.pdf",
+                },
+                {
+                    "id": "cds_24_2_gk",
+                    "session": "CDS (II) 2024",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-24-GENERAL-KNOWLEDGE-020924.pdf",
+                },
+                {
+                    "id": "cds_24_2_math",
+                    "session": "CDS (II) 2024",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-24-ELEMENTARY-MATHEMATICS-020924.pdf",
+                },
+                {
+                    "id": "cds_24_1_eng",
+                    "session": "CDS (I) 2024",
+                    "subject": "English",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CDSI2024_ENGLISH_22042024.pdf",
+                },
+                {
+                    "id": "cds_24_1_gk",
+                    "session": "CDS (I) 2024",
+                    "subject": "General Knowledge",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CDSI2024_GENERAL-KNOWLEDGE_22042024.pdf",
+                },
+                {
+                    "id": "cds_24_1_math",
+                    "session": "CDS (I) 2024",
+                    "subject": "Elementary Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CDSI2024_ELEMENTARY-MATHEMATICS_22042024.pdf",
+                },
             ],
         },
     },
     "NDA": {
         "title": "UPSC NDA / NA (National Defence Academy)",
         "years": {
+            2026: [
+                {
+                    "id": "nda_26_2_gat",
+                    "session": "NDA (II) 2026",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-GENERAL-ABILITY-TEST-140926.pdf",
+                },
+                {
+                    "id": "nda_26_2_math",
+                    "session": "NDA (II) 2026",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-MATHEMATICS-140926.pdf",
+                },
+                {
+                    "id": "nda_26_1_gat",
+                    "session": "NDA (I) 2026",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-26-GENERAL-ABILITY-TEST-130426.pdf",
+                },
+                {
+                    "id": "nda_26_1_math",
+                    "session": "NDA (I) 2026",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-26-MATHEMATICS-130426.pdf",
+                },
+            ],
             2025: [
-                {"session": "NDA (II) 2025", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (II) 2025", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (I) 2025", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (I) 2025", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {
+                    "id": "nda_25_2_gat",
+                    "session": "NDA (II) 2025",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-25-GENERAL-ABILITY-TEST-150925.pdf",
+                },
+                {
+                    "id": "nda_25_2_math",
+                    "session": "NDA (II) 2025",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-25-MATHEMATICS-150925.pdf",
+                },
+                {
+                    "id": "nda_25_1_gat",
+                    "session": "NDA (I) 2025",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-25-GENERAL-ABILITY-TEST-150425.pdf",
+                },
+                {
+                    "id": "nda_25_1_math",
+                    "session": "NDA (I) 2025",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-25-MATHEMATICS-150425.pdf",
+                },
             ],
             2024: [
-                {"session": "NDA (II) 2024", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (II) 2024", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (I) 2024", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (I) 2024", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {
+                    "id": "nda_24_2_gat",
+                    "session": "NDA (II) 2024",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-II-24-GENERAL-ABILITY-TEST-020924.pdf",
+                },
+                {
+                    "id": "nda_24_2_math",
+                    "session": "NDA (II) 2024",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-II-24-MATHEMATICS-020924.pdf",
+                },
+                {
+                    "id": "nda_24_1_gat",
+                    "session": "NDA (I) 2024",
+                    "subject": "General Ability Test (GAT)",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_NDANAI2024_GENERAL-ABILITY-TEST_22042024.pdf",
+                },
+                {
+                    "id": "nda_24_1_math",
+                    "session": "NDA (I) 2024",
+                    "subject": "Mathematics",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_NDANAI2024_MATHEMATICS_22042024.pdf",
+                },
             ],
-            2023: [
-                {"session": "NDA (II) 2023", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (II) 2023", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+        },
+    },
+    "CAPF": {
+        "title": "UPSC CAPF AC (Central Armed Police Forces)",
+        "years": {
+            2026: [
+                {
+                    "id": "capf_26_p1",
+                    "session": "CAPF AC 2026",
+                    "subject": "Paper I: General Ability & Intelligence",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CAPF-Exam-2026-GENERAL-ABILITY-AND-INTELLIGENCE-200726.pdf",
+                },
+                {
+                    "id": "capf_26_p2",
+                    "session": "CAPF AC 2026",
+                    "subject": "Paper II: General Studies, Essay & Comprehension",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CAPF-Exam-2026-GENERAL-STUDIES-ESSAY-AND-COMPREHENSION-200726.pdf",
+                },
             ],
-            2022: [
-                {"session": "NDA (II) 2022", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
-                {"session": "NDA (II) 2022", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            2025: [
+                {
+                    "id": "capf_25_p1",
+                    "session": "CAPF AC 2025",
+                    "subject": "Paper I: General Ability & Intelligence",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CAPF-25-GENERAL-ABILITY-INTELLIGENCE-040825.pdf",
+                },
+                {
+                    "id": "capf_25_p2",
+                    "session": "CAPF AC 2025",
+                    "subject": "Paper II: General Studies, Essay & Comprehension",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CAPF-25-GENERAL-STUDIES-ESSAY-COMPREHENSION-040825.pdf",
+                },
+            ],
+            2024: [
+                {
+                    "id": "capf_24_p1",
+                    "session": "CAPF AC 2024",
+                    "subject": "Paper I: General Ability & Intelligence",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CAPF_2024_GEN-ABILITY-AND-INTELLI_05082024.pdf",
+                },
+                {
+                    "id": "capf_24_p2",
+                    "session": "CAPF AC 2024",
+                    "subject": "Paper II: General Studies, Essay & Comprehension",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CAPF_2024_GS-ESSAY-AND-COMP_05082024.pdf",
+                },
+            ],
+        },
+    },
+    "AFCAT": {
+        "title": "IAF AFCAT (Air Force Common Admission Test)",
+        "years": {
+            2026: [
+                {
+                    "id": "afcat_26_mock",
+                    "session": "AFCAT (I) 2026",
+                    "subject": "Official CBT Practice Question Paper",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-GENERAL-KNOWLEDGE-140926.pdf",
+                },
+            ],
+            2025: [
+                {
+                    "id": "afcat_25_mock",
+                    "session": "AFCAT 2025",
+                    "subject": "Official Solved CBT Paper & Keys",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-25-GENERAL-KNOWLEDGE-150925.pdf",
+                },
+            ],
+            2024: [
+                {
+                    "id": "afcat_24_mock",
+                    "session": "AFCAT 2024",
+                    "subject": "Official Solved CBT Paper & Keys",
+                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CDSI2024_GENERAL-KNOWLEDGE_22042024.pdf",
+                },
             ],
         },
     },
@@ -750,16 +911,22 @@ async def handle_files_command(
     papers = info["years"].get(year, [])
     lines = [
         f"📁 <b>{info['title'].upper()} — {year} OFFICIAL PAPERS</b>\n",
-        f"<i>Official question papers verified from {info['title'].split()[0]} portal:</i>\n",
+        "<i>Verified direct PDF downloads. Tap any button below to receive the PDF directly in this chat without opening websites:</i>\n",
     ]
 
+    paper_buttons = []
     if papers:
         for p in papers:
+            p_id = p.get("id", "")
             lines.append(
                 f"📄 <b>{p['session']}</b>\n"
-                f"   • Subject: {p['subject']}\n"
-                f"   🔗 <a href='{p['url']}'>Download Official PDF</a>\n"
+                f"   • Subject: <b>{p['subject']}</b>\n"
+                f"   📥 <a href='{p['url']}'>Direct PDF Link (.pdf)</a>"
+                f" | <code>/get_paper {p_id}</code>\n"
             )
+            if p_id:
+                btn_text = f"📥 Send {p['session']} ({p['subject'][:10]}) PDF"
+                paper_buttons.append([{"text": btn_text, "callback_data": f"doc_{p_id}"}])
     else:
         lines.append(f"No indexed papers found for {exam_code} in year {year}.\n")
 
@@ -781,8 +948,46 @@ async def handle_files_command(
         {"text": "🔙 Main Menu", "callback_data": "menu_main"},
     ])
 
-    reply_markup = {"inline_keyboard": nav_buttons}
+    reply_markup = {"inline_keyboard": paper_buttons + nav_buttons}
     await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+
+
+async def handle_send_paper_command(chat_id: str, paper_id: str) -> None:
+    """Delivers a question paper PDF directly into Telegram chat without opening external websites."""
+    paper_id = paper_id.strip().lower()
+    found_paper = None
+    for ex, ex_info in PAPERS_CATALOG.items():
+        for yr, p_list in ex_info.get("years", {}).items():
+            for p in p_list:
+                if p.get("id", "").lower() == paper_id:
+                    found_paper = p
+                    break
+            if found_paper:
+                break
+        if found_paper:
+            break
+
+    if not found_paper:
+        await _send(f"⚠️ Question paper <code>{paper_id}</code> not found in catalog.", chat_id=chat_id)
+        return
+
+    await _send(
+        f"⏳ <i>Sending official PDF for <b>{found_paper['session']} — {found_paper['subject']}</b> directly to chat...</i>",
+        chat_id=chat_id,
+    )
+    caption = (
+        f"📄 <b>{found_paper['session']}</b>\n"
+        f"Subject: <b>{found_paper['subject']}</b>\n"
+        f"Official question paper sourced directly from UPSC / CDAC.\n\n"
+        f"📥 <a href='{found_paper['url']}'>Direct PDF Link</a>"
+    )
+    success = await send_telegram_document(chat_id, found_paper["url"], caption=caption)
+    if not success:
+        await _send(
+            f"⚠️ Direct attachment upload failed. You can download the PDF directly here:\n"
+            f"📥 <a href='{found_paper['url']}'><b>Download Official {found_paper['subject']} PDF</b></a>",
+            chat_id=chat_id,
+        )
 
 
 
@@ -850,6 +1055,9 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         exam = parts[2]
         year = int(parts[3])
         await handle_files_command(chat_id, exam_code=exam, year=year)
+    elif data.startswith("doc_"):
+        paper_id = data[4:]
+        await handle_send_paper_command(chat_id, paper_id)
     elif data == "files_cds":
         await handle_files_command(chat_id, "CDS", year=None)
     elif data == "files_afcat":

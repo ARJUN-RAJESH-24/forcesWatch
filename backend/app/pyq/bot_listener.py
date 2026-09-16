@@ -30,6 +30,7 @@ from app.pyq.bot_handlers import (
     handle_oir_command,
     handle_playlists_command,
     handle_practice_command,
+    handle_send_paper_command,
     handle_srt_command,
     handle_ssb_track_command,
     handle_trends_command,
@@ -56,6 +57,13 @@ async def process_message(chat_id: str, text: str) -> None:
         exam = parts[1].upper() if len(parts) > 1 else "ALL"
         year = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else None
         await handle_files_command(chat_id, exam_code=exam, year=year)
+
+    elif cmd in ["/get_paper", "/get_pdf", "/download_paper", "/doc"]:
+        parts = text.split()
+        if len(parts) > 1:
+            await handle_send_paper_command(chat_id, parts[1])
+        else:
+            await _send("Usage: <code>/get_paper &lt;paper_id&gt;</code>\nExample: <code>/get_paper cds_24_1_eng</code>", chat_id=chat_id)
 
     elif cmd in ["/info", "/entries", "/entry"]:
         await handle_entries_info_command(chat_id)
