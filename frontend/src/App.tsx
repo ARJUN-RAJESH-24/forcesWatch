@@ -5,6 +5,7 @@ import { Entries } from './pages/Entries'
 import { Notifications } from './pages/Notifications'
 import { Profile } from './pages/Profile'
 import { Sources } from './pages/Sources'
+import { Resources } from './pages/Resources'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Routes>
             <Route path="/"               element={<Dashboard />}     />
             <Route path="/entries"        element={<Entries />}       />
+            <Route path="/resources"      element={<Resources />}     />
             <Route path="/notifications"  element={<Notifications />} />
             <Route path="/profile"        element={<Profile />}       />
             <Route path="/sources"        element={<Sources />}       />

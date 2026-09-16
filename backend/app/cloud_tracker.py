@@ -159,7 +159,19 @@ async def main() -> None:
         except Exception as e:
             logger.error(f"SSB ingestion error: {e}")
 
-    # 7. Save state
+    # 7. Dispatch Daily Cadet Workout & GK Flashcard (once per day)
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if state.get("last_daily_briefing") != today_str and settings.telegram_enabled:
+        logger.info("Broadcasting daily cadet physical & GK flashcard briefing...")
+        try:
+            from app.pyq.bot_handlers import handle_gk_tip_command, handle_workout_command
+            await handle_gk_tip_command(settings.telegram_chat_id)
+            await handle_workout_command(settings.telegram_chat_id)
+            state["last_daily_briefing"] = today_str
+        except Exception as err:
+            logger.warning(f"Failed to dispatch daily briefing: {err}")
+
+    # 8. Save state
     save_state(state)
     logger.info("Cloud Tracker finished successfully.")
 

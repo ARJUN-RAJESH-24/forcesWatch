@@ -328,3 +328,80 @@ async def handle_news_command(chat_id: str, category_filter: str = "ALL") -> Non
 
     lines.append("<i>Sources: NewsOnAir (Akashvani), DD News, PIB New India Samachar</i>")
     await _send("\n".join(lines))
+
+
+# ─── Mission-Defence Curated Resources & Physical Fitness Handlers ───────────
+
+async def handle_books_command(chat_id: str, exam_code: str = "ALL") -> None:
+    """Sends recommended textbooks and core preparation combos."""
+    from app.resources.service import resources_service
+    books = resources_service.get_books(exam_code if exam_code != "ALL" else None)
+    combos = resources_service.get_combos()
+
+    lines = [f"📚 <b>RECOMMENDED DEFENCE PREPARATION TEXTBOOKS ({exam_code})</b>\n"]
+    for b in books:
+        lines.append(f"• <b>{b['title']}</b> [{b['examTarget']}]\n  <i>{b['description']}</i>\n")
+
+    if combos and exam_code in ("ALL", "CDS"):
+        lines.append("⚡ <b>RECOMMENDED CORE STUDY COMBO:</b>")
+        for c in combos:
+            lines.append(f"  • {c['title']} — {c['description']}")
+
+    await _send("\n".join(lines))
+
+
+async def handle_playlists_command(chat_id: str, exam_code: str = "ALL") -> None:
+    """Sends direct YouTube course playlists and top recommended study channels."""
+    from app.resources.service import resources_service
+    playlists = resources_service.get_playlists(exam_code if exam_code != "ALL" else None)
+    channels = resources_service.get_youtube_channels(exam_code if exam_code != "ALL" else None)
+
+    lines = [f"📺 <b>VERIFIED STUDY PLAYLISTS & CHANNELS ({exam_code})</b>\n"]
+    if playlists:
+        lines.append("🎯 <b>Targeted Subject Playlists:</b>")
+        for p in playlists:
+            url_part = f" — <a href='{p['url']}'>Watch Playlist</a>" if p.get("url") else ""
+            lines.append(f"• <b>{p['title']}</b> [{p['examTarget']}]{url_part}\n  <i>{p['description']}</i>")
+
+    if channels:
+        lines.append("\n⭐ <b>Top Recommended Channels:</b>")
+        for ch in channels[:5]:
+            url_part = f" (<a href='{ch['url']}'>Channel Link</a>)" if ch.get("url") else ""
+            lines.append(f"• <b>{ch['title']}</b>{url_part} — {ch['description']} ({ch['language']})")
+
+    await _send("\n".join(lines))
+
+
+async def handle_gk_tip_command(chat_id: str) -> None:
+    """Sends today's high-yield GK flashcard / repeated PYQ concept."""
+    from app.resources.service import resources_service
+    tip_data = resources_service.get_daily_gk_tip()
+    msg = (
+        f"💡 <b>DAILY HIGH-YIELD GK FLASHCARD (#{tip_data['index']}/{tip_data['total']})</b>\n"
+        f"📅 <i>Date: {tip_data['date']}</i>\n\n"
+        f"<b>Fact / Repeated PYQ Concept:</b>\n"
+        f"« {tip_data['tip']} »\n\n"
+        f"<i>High-frequency concept frequently tested in UPSC CDS & AFCAT.</i>"
+    )
+    await _send(msg)
+
+
+async def handle_workout_command(chat_id: str) -> None:
+    """Sends today's cadet physical drill and academy PFT benchmarks."""
+    from app.resources.service import resources_service
+    workout_info = resources_service.get_today_workout()
+    today = workout_info["today"]
+    pft = workout_info["pft_standards"]
+
+    msg = (
+        f"🪖 <b>CADET PHYSICAL READINESS — {today['day'].upper()}</b>\n"
+        f"🔥 <b>Focus: {today['focus']}</b>\n\n"
+        f"📋 <b>Today's Drill:</b>\n{today['routine']}\n\n"
+        f"🏆 <b>Official Academy / SSB PFT Benchmarks:</b>\n"
+        f"• <b>1.6 km Run:</b> {pft.get('run_1_6km', 'Under 7 mins')}\n"
+        f"• <b>Push-ups:</b> {pft.get('pushups', '30+ strict')}\n"
+        f"• <b>Pull-ups:</b> {pft.get('pullups', '8-10 dead-hang')}\n"
+        f"• <b>Sit-ups:</b> {pft.get('situps', '40 in 60s')}"
+    )
+    await _send(msg)
+

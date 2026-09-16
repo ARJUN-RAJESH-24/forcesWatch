@@ -1,0 +1,383 @@
+{
+  "books": [
+    {
+      "title": "Arihant Pathfinder CDS",
+      "description": "Best all-in-one starter for CDS",
+      "category": "BOOK",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Disha CDS PYQ Solved Papers",
+      "description": "Must-have for PYQ drilling",
+      "category": "BOOK",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Objective General English – S.P. Bakshi",
+      "description": "English grammar + comprehension",
+      "category": "BOOK",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Lucent General Knowledge",
+      "description": "Static GK bible, Hindi or English",
+      "category": "BOOK",
+      "examTarget": "ALL",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "NCERT 6-10 Science, History, Geography",
+      "description": "Foundation for GK basics",
+      "category": "BOOK",
+      "examTarget": "ALL",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "R.S. Aggarwal Quantitative Aptitude",
+      "description": "If Maths is weak",
+      "category": "BOOK",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Arihant AFCAT 2026 Study Notes + Solved Papers",
+      "description": "Complete AFCAT prep",
+      "category": "BOOK",
+      "examTarget": "AFCAT",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Disha 28 AFCAT PYQ Solved Papers",
+      "description": "AFCAT previous year drilling",
+      "category": "BOOK",
+      "examTarget": "AFCAT",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "R.S. Aggarwal Verbal & Non-Verbal Reasoning",
+      "description": "If reasoning needs work",
+      "category": "BOOK",
+      "examTarget": "AFCAT",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Arihant Pathfinder NDA/NA",
+      "description": "Complete NDA guide",
+      "category": "BOOK",
+      "examTarget": "NDA",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Disha NDA/NA PYQ Book",
+      "description": "NDA previous year papers",
+      "category": "BOOK",
+      "examTarget": "NDA",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "Disha CAPF AC Paper I & II Guide + PYQs",
+      "description": "CAPF specific prep",
+      "category": "BOOK",
+      "examTarget": "CAPF",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "M. Laxmikanth Indian Polity",
+      "description": "Only if targeting CAPF seriously",
+      "category": "BOOK",
+      "examTarget": "CAPF",
+      "url": "",
+      "language": "English"
+    }
+  ],
+  "youtube_channels": [
+    {
+      "title": "CDS Journey",
+      "description": "CDS GS, English, Maths, AFCAT overlap",
+      "category": "YOUTUBE",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/@cds.journey",
+      "language": "Hindi"
+    },
+    {
+      "title": "Defence Wallah",
+      "description": "Structured CDS/AFCAT/NDA lectures",
+      "category": "YOUTUBE",
+      "examTarget": "ALL",
+      "url": "https://www.youtube.com/@defencewallah",
+      "language": "Hindi"
+    },
+    {
+      "title": "Learn with Sumit",
+      "description": "Especially good for NDA/GAT",
+      "category": "YOUTUBE",
+      "examTarget": "NDA",
+      "url": "https://www.youtube.com/@learnwithsumitsir",
+      "language": "Hindi"
+    },
+    {
+      "title": "Defence Adda247",
+      "description": "CAPF/CDS/AFCAT current affairs, GS, mocks",
+      "category": "YOUTUBE",
+      "examTarget": "ALL",
+      "url": "https://www.youtube.com/@defenceadda247",
+      "language": "Hindi"
+    },
+    {
+      "title": "SSBCrackExams",
+      "description": "AFCAT/CDS/NDA lectures, defence current affairs",
+      "category": "YOUTUBE",
+      "examTarget": "ALL",
+      "url": "https://www.youtube.com/@SSBCrackExams",
+      "language": "English"
+    },
+    {
+      "title": "Defence Direct Education",
+      "description": "Defence awareness, officer-entry updates",
+      "category": "YOUTUBE",
+      "examTarget": "ALL",
+      "url": "https://www.youtube.com/@defencedirecteducation",
+      "language": "English"
+    },
+    {
+      "title": "Amit Sengupta",
+      "description": "Geography/History basics in English",
+      "category": "YOUTUBE",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/@AmitSengupta",
+      "language": "English"
+    }
+  ],
+  "playlists": [
+    {
+      "title": "CDS Maths — Full Course",
+      "description": "Complete maths for CDS exam",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLeLgEt_ekcbbSCf5DsgHVGMdTDUKXwRcM",
+      "language": "English"
+    },
+    {
+      "title": "CDS Maths — Practice Sets",
+      "description": "Maths practice & drills",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLeLgEt_ekcbZUxcASKsFdI602XrXUeI4y",
+      "language": "English"
+    },
+    {
+      "title": "CDS English — Grammar",
+      "description": "English grammar for CDS",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLmrfuXtxLLHN5R1JprKmvacY_7RftGxXy",
+      "language": "English"
+    },
+    {
+      "title": "CDS English — Comprehension",
+      "description": "Reading comprehension practice",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLmrfuXtxLLHPj5F6CZCe2czfmTeLWkJ-q",
+      "language": "English"
+    },
+    {
+      "title": "CDS English — Vocabulary & Usage",
+      "description": "Vocab & sentence correction",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLmrfuXtxLLHPqotoavjq2vgBMZHtMRwzn",
+      "language": "English"
+    },
+    {
+      "title": "CDS GK — History",
+      "description": "Indian & World History for GK",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLhrq-fv7kVgfYN6pD7R5selPrZ8o2JNiI",
+      "language": "English"
+    },
+    {
+      "title": "CDS GK — Geography",
+      "description": "Geography for CDS GK paper",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLhrq-fv7kVgfQfk9EnYmu1lk-hlQF4SXy",
+      "language": "English"
+    },
+    {
+      "title": "CDS GK — Polity & Economy",
+      "description": "Indian Polity + Economy",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLhrq-fv7kVgekSDTSp_Yh_NZEQ2qUled5",
+      "language": "English"
+    },
+    {
+      "title": "CDS GK — Science & Tech",
+      "description": "General Science for CDS",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKZebfJymDU6XS3VKfm3eyuF",
+      "language": "English"
+    },
+    {
+      "title": "Current Affairs — Monthly Updates",
+      "description": "Monthly CA for all defence exams",
+      "category": "PLAYLIST",
+      "examTarget": "ALL",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKaFwMEtGE35rMK8DEAu07bQ",
+      "language": "English"
+    },
+    {
+      "title": "CDS PYQ Analysis & Revision",
+      "description": "Previous year solutions + revision",
+      "category": "PLAYLIST",
+      "examTarget": "CDS",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKZwVB5m9ixy8Y0QzyVnnH59",
+      "language": "English"
+    },
+    {
+      "title": "AFCAT — Reasoning & Military Aptitude",
+      "description": "AFCAT-specific reasoning",
+      "category": "PLAYLIST",
+      "examTarget": "AFCAT",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKYs0Gr3uWJQfGViAcccRE48",
+      "language": "English"
+    },
+    {
+      "title": "AFCAT — General Awareness",
+      "description": "AFCAT GA preparation",
+      "category": "PLAYLIST",
+      "examTarget": "AFCAT",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKabIR2m2s7-a9kTuB3Wfidp",
+      "language": "English"
+    },
+    {
+      "title": "AFCAT — English & Numerical",
+      "description": "AFCAT English + Numerical Ability",
+      "category": "PLAYLIST",
+      "examTarget": "AFCAT",
+      "url": "https://www.youtube.com/playlist?list=PLT2gY-XYbaKaVyRB4gdpjjeYNMpq-OU43",
+      "language": "English"
+    }
+  ],
+  "combos": [
+    {
+      "title": "1. Arihant Pathfinder CDS",
+      "description": "Your primary textbook",
+      "category": "COMBO",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "2. One CDS PYQ book",
+      "description": "Drill previous papers",
+      "category": "COMBO",
+      "examTarget": "CDS",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "3. One AFCAT PYQ book",
+      "description": "AFCAT-specific practice",
+      "category": "COMBO",
+      "examTarget": "AFCAT",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "4. S.P. Bakshi English",
+      "description": "English mastery",
+      "category": "COMBO",
+      "examTarget": "ALL",
+      "url": "",
+      "language": "English"
+    },
+    {
+      "title": "5. Lucent GK",
+      "description": "Static GK foundation",
+      "category": "COMBO",
+      "examTarget": "ALL",
+      "url": "",
+      "language": "English"
+    }
+  ],
+  "gk_tips": [
+    "Who was the first Governor-General of independent India? Lord Mountbatten.",
+    "Which article of the Constitution deals with the Election Commission? Article 324.",
+    "The highest peak in the Eastern Ghats is Jindhagada Peak (1690m), though Mahendragiri is often incorrectly cited.",
+    "Who founded the Ramakrishna Mission? Swami Vivekananda in 1897.",
+    "Which planet is known as the 'Morning Star' or 'Evening Star'? Venus.",
+    "In which year was the Reserve Bank of India established? 1935.",
+    "The fundamental duties were added to the Constitution by the 42nd Amendment in 1976.",
+    "Which line separates India and China? McMahon Line.",
+    "The term 'Satyameva Jayate' is taken from which Upanishad? Mundaka Upanishad.",
+    "Who was the first woman President of the Indian National Congress? Annie Besant.",
+    "Which vitamin deficiency causes Scurvy? Vitamin C.",
+    "The southernmost point of India is Indira Point in the Andaman and Nicobar Islands.",
+    "Which river is known as the 'Sorrow of Bihar'? Kosi River.",
+    "The Right to Information Act came into force in which year? 2005.",
+    "Who was the author of the book 'Poverty and Un-British Rule in India'? Dadabhai Naoroji."
+  ],
+  "workouts": [
+    {
+      "day": "Sunday",
+      "focus": "Active Recovery",
+      "routine": "Light walk / yoga / mobility stretching + hydration & mental prep."
+    },
+    {
+      "day": "Monday",
+      "focus": "PUSH + Intervals",
+      "routine": "50 push-ups (sets of 15-20) + 400m intervals x 4 + core planks (3 x 1 min)."
+    },
+    {
+      "day": "Tuesday",
+      "focus": "PULL + Core",
+      "routine": "Chin-ups/Pull-ups (6-10 reps x 4) + hanging leg raises + 2.4 km steady pace jog."
+    },
+    {
+      "day": "Wednesday",
+      "focus": "LEGS + Steady Run",
+      "routine": "Bodyweight squats (3 x 30) + lunges (3 x 20) + 3 km continuous tempo run."
+    },
+    {
+      "day": "Thursday",
+      "focus": "PUSH + Sprints",
+      "routine": "Decline/Diamond push-ups + 100m sprint intervals x 6 + burpees (3 x 15)."
+    },
+    {
+      "day": "Friday",
+      "focus": "PULL + Grip",
+      "routine": "Dead hangs (3 x max time) + pull-ups + farmers carry + 2 km recovery run."
+    },
+    {
+      "day": "Saturday",
+      "focus": "FULL BODY + Long Run",
+      "routine": "5 km endurance road run + academy obstacle preparation + core conditioning."
+    }
+  ],
+  "pft_standards": {
+    "run_1_6km": "1.6 km in under 7 minutes (Excellence benchmark: under 5:45 min)",
+    "pushups": "30+ continuous strict military form",
+    "pullups": "8-10 dead-hang chin-ups / pull-ups",
+    "situps": "40 in 60 seconds",
+    "shuttle_run": "4 x 10m sprints"
+  }
+}

@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, ListChecks, Bell, User, Radio, Shield,
+  LayoutDashboard, ListChecks, Bell, User, Radio, Shield, BookOpen,
 } from 'lucide-react'
 
 const links = [
   { to: '/',            icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/entries',     icon: ListChecks,      label: 'Entries'   },
+  { to: '/resources',   icon: BookOpen,        label: 'Resources' },
   { to: '/notifications', icon: Bell,          label: 'Alerts'    },
   { to: '/profile',     icon: User,            label: 'Profile'   },
   { to: '/sources',     icon: Radio,           label: 'Sources'   },

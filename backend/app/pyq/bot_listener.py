@@ -13,15 +13,19 @@ from app.models.base import Base
 from app.notifier.telegram import _send
 from app.pyq.bot_handlers import (
     handle_answer_submission,
+    handle_books_command,
+    handle_gk_tip_command,
     handle_news_command,
     handle_oir_answer,
     handle_oir_command,
+    handle_playlists_command,
     handle_practice_command,
     handle_srt_command,
     handle_ssb_track_command,
     handle_trends_command,
     handle_user_stats_command,
     handle_wat_command,
+    handle_workout_command,
 )
 from app.pyq.seed_data import seed_pyq_data
 
@@ -39,7 +43,7 @@ async def process_message(chat_id: str, text: str) -> None:
             "🛡️ <b>FORCESWATCH — COMMAND MENU</b>\n\n"
             "<b>Recruitment Alerts:</b>\n"
             "• <i>Continuous 24/7 monitoring of UPSC, Army, Navy, IAF, AFCAT, Coast Guard, TA.</i>\n\n"
-            "<b>Written Exam PYQs:</b>\n"
+            "<b>Written Exam PYQs & Analytics:</b>\n"
             "• <code>/practice [CDS|AFCAT]</code> — Interactive question with instant evaluation\n"
             "• <code>/trends</code> — 10-year official topic weightage report for CDS\n"
             "• <code>/stats</code> — Your practice accuracy and identified weak topics\n\n"
@@ -48,10 +52,31 @@ async def process_message(chat_id: str, text: str) -> None:
             "• <code>/wat</code> — 15-second Word Association flashcard drill\n"
             "• <code>/srt</code> — Situation Reaction Test practical dilemma\n"
             "• <code>/ssb</code> — Preparation roadmap for direct technical entries\n\n"
+            "<b>Curated Study Resources & Military Fitness:</b>\n"
+            "• <code>/books [CDS|AFCAT|NDA|CAPF]</code> — Vetted textbooks & study combos\n"
+            "• <code>/playlists [CDS|AFCAT]</code> — Verified YouTube full courses & video lectures\n"
+            "• <code>/gk</code> — Daily high-yield repeated PYQ flashcard\n"
+            "• <code>/workout</code> — Today's cadet physical readiness drill & PFT benchmarks\n\n"
             "<b>Official Government Current Affairs:</b>\n"
             "• <code>/news [DEFENCE|NATIONAL|ALL]</code> — Top briefings from NewsOnAir & DD News\n"
         )
         await _send(msg)
+
+    elif cmd in ["/books", "/study"]:
+        parts = text.split()
+        exam = parts[1].upper() if len(parts) > 1 else "ALL"
+        await handle_books_command(chat_id, exam_code=exam)
+
+    elif cmd in ["/playlists", "/videos"]:
+        parts = text.split()
+        exam = parts[1].upper() if len(parts) > 1 else "ALL"
+        await handle_playlists_command(chat_id, exam_code=exam)
+
+    elif cmd in ["/gk", "/tip"]:
+        await handle_gk_tip_command(chat_id)
+
+    elif cmd in ["/workout", "/fitness"]:
+        await handle_workout_command(chat_id)
 
     elif cmd == "/practice":
         parts = text.split()
