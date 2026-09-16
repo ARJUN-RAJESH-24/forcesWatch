@@ -54,7 +54,8 @@ async def process_message(chat_id: str, text: str) -> None:
     elif cmd in ["/files", "/papers", "/file", "/paper"]:
         parts = text.split()
         exam = parts[1].upper() if len(parts) > 1 else "ALL"
-        await handle_files_command(chat_id, exam_code=exam)
+        year = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else None
+        await handle_files_command(chat_id, exam_code=exam, year=year)
 
     elif cmd in ["/info", "/entries", "/entry"]:
         await handle_entries_info_command(chat_id)

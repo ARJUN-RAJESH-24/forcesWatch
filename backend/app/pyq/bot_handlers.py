@@ -471,58 +471,238 @@ async def handle_menu_command(chat_id: str) -> None:
     await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
 
 
-async def handle_files_command(chat_id: str, exam_code: str = "ALL") -> None:
-    """Lists official previous question papers with direct official download links."""
-    exam_filter = exam_code.upper()
+# ─── Comprehensive Official Papers Repository by Exam & Year ─────────────────
 
-    # Query QuestionPaper from database if available
-    async with AsyncSessionLocal() as session:
-        query = select(QuestionPaper).order_by(QuestionPaper.year.desc())
-        if exam_filter != "ALL":
-            query = query.where(QuestionPaper.exam_code == exam_filter)
-        res = await session.execute(query)
-        db_papers = list(res.scalars().all())
-
-    lines = [f"📁 <b>OFFICIAL QUESTION PAPERS REPOSITORY ({exam_filter})</b>\n"]
-    lines.append("<i>Strict Provenance: Official papers sourced directly from UPSC and recruiting directorates.</i>\n")
-
-    if db_papers:
-        for p in db_papers[:8]:
-            link = p.pdf_url or p.source_url or ""
-            download = f" — <a href='{link}'>Download PDF</a>" if link else ""
-            lines.append(f"📄 <b>{p.exam_code} {p.year} [{p.session}]</b> — {p.subject}{download}")
-    else:
-        official_catalog = [
-            ("CDS 2026 (I)", "General Knowledge", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("CDS 2026 (I)", "Elementary Mathematics", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("CDS 2026 (I)", "English", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("CDS 2025 (II)", "General Knowledge", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("CDS 2025 (II)", "Elementary Mathematics", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("CAPF AC 2025", "General Ability & Intelligence (Paper I)", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("NDA 2025 (II)", "Mathematics & GAT", "https://upsc.gov.in/examinations/previous-question-papers"),
-            ("AFCAT 2025", "Sample & Model Practice Papers", "https://afcat.cdac.in"),
-        ]
-        for exam_title, sub, url in official_catalog:
-            if exam_filter == "ALL" or exam_filter in exam_title:
-                lines.append(f"📄 <b>{exam_title}</b> — {sub}\n   🔗 <a href='{url}'>Official UPSC / CDAC Portal</a>\n")
-
-    lines.append("\n💡 <i>To practice questions directly in Telegram, send:</i> <code>/practice CDS</code>")
-    lines.append("💡 <i>To test timed OIR aptitude, send:</i> <code>/oir 20 15</code>")
-
-    reply_markup = {
-        "inline_keyboard": [
-            [
-                {"text": "CDS Papers", "callback_data": "files_cds"},
-                {"text": "CAPF Papers", "callback_data": "files_capf"},
-                {"text": "NDA Papers", "callback_data": "files_nda"},
+PAPERS_CATALOG: dict[str, dict[str, Any]] = {
+    "CDS": {
+        "title": "UPSC CDS (Combined Defence Services)",
+        "years": {
+            2026: [
+                {"session": "CDS (I) 2026", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2026", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2026", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
             ],
-            [
-                {"text": "🎯 Practice Questions", "callback_data": "menu_practice"},
-                {"text": "🔙 Back to Menu", "callback_data": "menu_main"},
-            ]
+            2025: [
+                {"session": "CDS (II) 2025", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2025", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2025", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2025", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2025", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2025", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2024: [
+                {"session": "CDS (II) 2024", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2024", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2024", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2024", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2024", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2024", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2023: [
+                {"session": "CDS (II) 2023", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2023", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2023", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2023", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2023", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2023", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2022: [
+                {"session": "CDS (II) 2022", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2022", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2022", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2022", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2022", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2022", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2021: [
+                {"session": "CDS (II) 2021", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2021", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (II) 2021", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2021", "subject": "Elementary Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2021", "subject": "English", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CDS (I) 2021", "subject": "General Knowledge", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+        },
+    },
+    "AFCAT": {
+        "title": "IAF AFCAT (Air Force Common Admission Test)",
+        "years": {
+            2025: [
+                {"session": "AFCAT (II) 2025", "subject": "Official Model Practice Paper (Reasoning/GA/Eng/Maths)", "url": "https://afcat.cdac.in"},
+                {"session": "AFCAT (I) 2025", "subject": "Official Model Practice Paper & Answer Key", "url": "https://afcat.cdac.in"},
+            ],
+            2024: [
+                {"session": "AFCAT (II) 2024", "subject": "Reasoning & Military Aptitude / GA / English / Maths", "url": "https://afcat.cdac.in"},
+                {"session": "AFCAT (I) 2024", "subject": "Official Model Practice Paper & Answer Key", "url": "https://afcat.cdac.in"},
+            ],
+            2023: [
+                {"session": "AFCAT (II) 2023", "subject": "Official Practice Sets & Answer Keys", "url": "https://afcat.cdac.in"},
+                {"session": "AFCAT (I) 2023", "subject": "Official Practice Sets & Answer Keys", "url": "https://afcat.cdac.in"},
+            ],
+            2022: [
+                {"session": "AFCAT (II) 2022", "subject": "Official Model Question Paper", "url": "https://afcat.cdac.in"},
+                {"session": "AFCAT (I) 2022", "subject": "Official Model Question Paper", "url": "https://afcat.cdac.in"},
+            ],
+        },
+    },
+    "CAPF": {
+        "title": "UPSC CAPF AC (Central Armed Police Forces)",
+        "years": {
+            2025: [
+                {"session": "CAPF AC 2025", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CAPF AC 2025", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2024: [
+                {"session": "CAPF AC 2024", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CAPF AC 2024", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2023: [
+                {"session": "CAPF AC 2023", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CAPF AC 2023", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2022: [
+                {"session": "CAPF AC 2022", "subject": "Paper I: General Ability & Intelligence", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "CAPF AC 2022", "subject": "Paper II: General Studies, Essay & Comprehension", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+        },
+    },
+    "NDA": {
+        "title": "UPSC NDA / NA (National Defence Academy)",
+        "years": {
+            2025: [
+                {"session": "NDA (II) 2025", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (II) 2025", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (I) 2025", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (I) 2025", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2024: [
+                {"session": "NDA (II) 2024", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (II) 2024", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (I) 2024", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (I) 2024", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2023: [
+                {"session": "NDA (II) 2023", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (II) 2023", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+            2022: [
+                {"session": "NDA (II) 2022", "subject": "Mathematics", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+                {"session": "NDA (II) 2022", "subject": "General Ability Test (GAT)", "url": "https://upsc.gov.in/examinations/previous-question-papers"},
+            ],
+        },
+    },
+}
+
+
+async def handle_files_command(
+    chat_id: str,
+    exam_code: str = "ALL",
+    year: int | None = None,
+) -> None:
+    """Lists official previous question papers with hierarchical exam and year menus."""
+    exam_code = exam_code.upper()
+
+    # ── Level 1: All Exams Menu ───────────────────────────────────────────────
+    if exam_code == "ALL" or exam_code not in PAPERS_CATALOG:
+        lines = [
+            "📁 <b>OFFICIAL DEFENCE PAPERS & PYQ REPOSITORY</b>\n",
+            "<i>Strict Provenance: Official papers sourced directly from UPSC and CDAC.</i>\n",
+            "Select an examination below to browse all available years and question papers:\n",
+            "• 🪖 <b>CDS</b> — Combined Defence Services (IMA, OTA, INA, AFA)",
+            "• ✈️ <b>AFCAT</b> — Air Force Common Admission Test",
+            "• 🛡️ <b>CAPF</b> — Central Armed Police Forces (Assistant Commandants)",
+            "• ⚔️ <b>NDA</b> — National Defence Academy & Naval Academy\n",
+            "<i>Tap an exam below or send:</i> <code>/files CDS</code>",
         ]
-    }
+        reply_markup = {
+            "inline_keyboard": [
+                [
+                    {"text": "🪖 CDS Papers", "callback_data": "files_exam_CDS"},
+                    {"text": "✈️ AFCAT Papers", "callback_data": "files_exam_AFCAT"},
+                ],
+                [
+                    {"text": "🛡️ CAPF AC Papers", "callback_data": "files_exam_CAPF"},
+                    {"text": "⚔️ NDA Papers", "callback_data": "files_exam_NDA"},
+                ],
+                [
+                    {"text": "🎯 Practice Questions", "callback_data": "menu_practice"},
+                    {"text": "🔙 Back to Menu", "callback_data": "menu_main"},
+                ],
+            ]
+        }
+        await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+        return
+
+    info = PAPERS_CATALOG[exam_code]
+    available_years = sorted(list(info["years"].keys()), reverse=True)
+
+    # ── Level 2: Specific Exam Years Menu (e.g. /files CDS) ───────────────────
+    if year is None:
+        lines = [
+            f"📁 <b>{info['title'].upper()} — PAPERS BY YEAR</b>\n",
+            "<i>Select an examination year to access all official papers and answer keys:</i>\n",
+        ]
+        for y in available_years:
+            count = len(info["years"][y])
+            lines.append(f"• 📅 <b>{y}</b> — {count} official papers & keys")
+
+        lines.append(f"\n💡 <i>Send:</i> <code>/files {exam_code} {available_years[0]}</code> <i>or tap a year below:</i>")
+
+        # Build 2-column year buttons
+        year_buttons = []
+        for i in range(0, len(available_years), 2):
+            row = [{"text": f"📅 {available_years[i]}", "callback_data": f"files_year_{exam_code}_{available_years[i]}"}]
+            if i + 1 < len(available_years):
+                row.append({"text": f"📅 {available_years[i+1]}", "callback_data": f"files_year_{exam_code}_{available_years[i+1]}"})
+            year_buttons.append(row)
+
+        year_buttons.append([
+            {"text": "🔙 Other Exams", "callback_data": "files_all"},
+            {"text": "🔙 Main Menu", "callback_data": "menu_main"},
+        ])
+
+        reply_markup = {"inline_keyboard": year_buttons}
+        await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+        return
+
+    # ── Level 3: Specific Year Papers (e.g. /files CDS 2025) ──────────────────
+    papers = info["years"].get(year, [])
+    lines = [
+        f"📁 <b>{info['title'].upper()} — {year} OFFICIAL PAPERS</b>\n",
+        f"<i>Official question papers verified from {info['title'].split()[0]} portal:</i>\n",
+    ]
+
+    if papers:
+        for p in papers:
+            lines.append(
+                f"📄 <b>{p['session']}</b>\n"
+                f"   • Subject: {p['subject']}\n"
+                f"   🔗 <a href='{p['url']}'>Download Official PDF</a>\n"
+            )
+    else:
+        lines.append(f"No indexed papers found for {exam_code} in year {year}.\n")
+
+    lines.append(f"💡 <i>To practice questions directly in chat:</i> <code>/practice {exam_code}</code>")
+
+    # Build other years buttons for quick switching
+    other_years = [y for y in available_years if y != year]
+    nav_buttons = []
+    if other_years:
+        nav_row = [{"text": f"📅 {y}", "callback_data": f"files_year_{exam_code}_{y}"} for y in other_years[:3]]
+        nav_buttons.append(nav_row)
+
+    nav_buttons.append([
+        {"text": f"🔙 {exam_code} Years", "callback_data": f"files_exam_{exam_code}"},
+        {"text": "🎯 Practice PYQ", "callback_data": "menu_practice"},
+    ])
+    nav_buttons.append([
+        {"text": "🔙 All Exams", "callback_data": "files_all"},
+        {"text": "🔙 Main Menu", "callback_data": "menu_main"},
+    ])
+
+    reply_markup = {"inline_keyboard": nav_buttons}
     await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+
 
 
 async def handle_entries_info_command(chat_id: str) -> None:
@@ -579,14 +759,24 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
     """Dispatches button taps from Telegram inline keyboards."""
     if data == "menu_main":
         await handle_menu_command(chat_id)
-    elif data == "menu_files":
+    elif data in ["menu_files", "files_all"]:
         await handle_files_command(chat_id, "ALL")
+    elif data.startswith("files_exam_"):
+        exam = data.split("_")[2]
+        await handle_files_command(chat_id, exam_code=exam, year=None)
+    elif data.startswith("files_year_"):
+        parts = data.split("_")
+        exam = parts[2]
+        year = int(parts[3])
+        await handle_files_command(chat_id, exam_code=exam, year=year)
     elif data == "files_cds":
-        await handle_files_command(chat_id, "CDS")
+        await handle_files_command(chat_id, "CDS", year=None)
+    elif data == "files_afcat":
+        await handle_files_command(chat_id, "AFCAT", year=None)
     elif data == "files_capf":
-        await handle_files_command(chat_id, "CAPF")
+        await handle_files_command(chat_id, "CAPF", year=None)
     elif data == "files_nda":
-        await handle_files_command(chat_id, "NDA")
+        await handle_files_command(chat_id, "NDA", year=None)
     elif data == "menu_news":
         await handle_news_command(chat_id, "ALL")
     elif data == "news_defence":

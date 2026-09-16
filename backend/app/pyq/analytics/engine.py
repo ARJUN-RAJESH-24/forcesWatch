@@ -5,7 +5,7 @@ tracks user accuracy by topic, and generates adaptive practice sets.
 import logging
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 
 from app.database import AsyncSessionLocal
 from app.models.pyq import Question, QuestionPaper, UserAttempt
@@ -50,7 +50,7 @@ class PYQAnalyticsEngine:
                 select(
                     Question.topic_name,
                     func.count(UserAttempt.id).label("total_attempts"),
-                    func.sum(func.cast(UserAttempt.is_correct, func.integer if not hasattr(func, "int") else func.int)).label("correct_attempts")
+                    func.sum(case((UserAttempt.is_correct.is_(True), 1), else_=0)).label("correct_attempts")
                 )
                 .join(Question, UserAttempt.question_id == Question.id)
                 .where(UserAttempt.telegram_chat_id == telegram_chat_id)
