@@ -6,8 +6,7 @@ import enum
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, Date, DateTime, Enum, ForeignKey, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, TimestampMixin, UUIDMixin
@@ -34,7 +33,7 @@ class Notification(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "notifications"
 
     entry_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("entries.id"), nullable=False
+        Uuid, ForeignKey("entries.id"), nullable=False
     )
 
     notification_number: Mapped[str | None] = mapped_column(String(100))  # "AFCAT 01/2027"

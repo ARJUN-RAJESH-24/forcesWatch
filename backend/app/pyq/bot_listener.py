@@ -13,10 +13,15 @@ from app.models.base import Base
 from app.notifier.telegram import _send
 from app.pyq.bot_handlers import (
     handle_answer_submission,
+    handle_news_command,
+    handle_oir_answer,
+    handle_oir_command,
     handle_practice_command,
+    handle_srt_command,
     handle_ssb_track_command,
     handle_trends_command,
     handle_user_stats_command,
+    handle_wat_command,
 )
 from app.pyq.seed_data import seed_pyq_data
 
@@ -34,11 +39,17 @@ async def process_message(chat_id: str, text: str) -> None:
             "🛡️ <b>FORCESWATCH — COMMAND MENU</b>\n\n"
             "<b>Recruitment Alerts:</b>\n"
             "• <i>Continuous 24/7 monitoring of UPSC, Army, Navy, IAF, AFCAT, Coast Guard, TA.</i>\n\n"
-            "<b>PYQ & Preparation System:</b>\n"
-            "• <code>/practice</code> — Interactive official PYQ question with instant evaluation\n"
+            "<b>Written Exam PYQs:</b>\n"
+            "• <code>/practice [CDS|AFCAT]</code> — Interactive question with instant evaluation\n"
             "• <code>/trends</code> — 10-year official topic weightage report for CDS\n"
-            "• <code>/stats</code> — Your practice accuracy and identified weak topics\n"
-            "• <code>/ssb</code> — Dedicated preparation track for direct technical entries (SSC Tech/TGC)\n"
+            "• <code>/stats</code> — Your practice accuracy and identified weak topics\n\n"
+            "<b>SSB & OIR Preparation:</b>\n"
+            "• <code>/oir [count] [time]</code> — Timed OIR test tracking speed & accuracy separately\n"
+            "• <code>/wat</code> — 15-second Word Association flashcard drill\n"
+            "• <code>/srt</code> — Situation Reaction Test practical dilemma\n"
+            "• <code>/ssb</code> — Preparation roadmap for direct technical entries\n\n"
+            "<b>Official Government Current Affairs:</b>\n"
+            "• <code>/news [DEFENCE|NATIONAL|ALL]</code> — Top briefings from NewsOnAir & DD News\n"
         )
         await _send(msg)
 
@@ -55,6 +66,33 @@ async def process_message(chat_id: str, text: str) -> None:
             await handle_answer_submission(chat_id, q_id, chosen)
         else:
             await _send("Usage: <code>/ans <question_id> <A|B|C|D></code>")
+
+    elif cmd == "/oir":
+        parts = text.split()
+        count = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 20
+        time_lim = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 15
+        await handle_oir_command(chat_id, count=count, time_limit=time_lim)
+
+    elif cmd == "/oir_ans":
+        parts = text.split()
+        if len(parts) >= 4:
+            s_id = parts[1]
+            q_id = parts[2]
+            chosen = parts[3]
+            await handle_oir_answer(chat_id, s_id, q_id, chosen)
+        else:
+            await _send("Usage: <code>/oir_ans <session_id> <question_id> <A|B|C|D></code>")
+
+    elif cmd == "/wat":
+        await handle_wat_command(chat_id)
+
+    elif cmd == "/srt":
+        await handle_srt_command(chat_id)
+
+    elif cmd == "/news":
+        parts = text.split()
+        cat = parts[1].upper() if len(parts) > 1 else "ALL"
+        await handle_news_command(chat_id, category_filter=cat)
 
     elif cmd == "/trends":
         parts = text.split()

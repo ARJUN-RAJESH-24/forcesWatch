@@ -26,10 +26,12 @@ from app.models.base import Base
 from app.models.entry import Entry
 from app.models.notification import Notification, NotificationStatus
 from app.crawler.manager import CRAWLERS
+from app.news.crawler import GovtNewsCrawler
 from app.notifier.telegram import _send, send_new_notification_alert
 from app.pyq.crawlers.upsc_pyq import UPSCPYQCrawler
 from app.pyq.seed_data import seed_pyq_data
 from app.seed.loader import load_entries, load_forces, load_sources
+from app.ssb.ingest_zip import ingest_ssb_zip
 
 logging.basicConfig(
     level=logging.INFO,
@@ -139,7 +141,25 @@ async def main() -> None:
     except Exception as e:
         logger.error(f"UPSC PYQ crawler error: {e}")
 
-    # 5. Save state
+    # 5. Crawl Official Government Current Affairs (NewsOnAir, DD News, PIB)
+    logger.info("Crawling official government current affairs (NewsOnAir, DD News, PIB)...")
+    try:
+        new_news = await GovtNewsCrawler().crawl_and_sync()
+        logger.info(f"Indexed {new_news} official government news article(s).")
+    except Exception as e:
+        logger.error(f"Government news crawler error: {e}")
+
+    # 6. Ingest local SSB.zip if available
+    ssb_zip_path = r"C:\Users\ARJUN\Downloads\SSB.zip"
+    if os.path.exists(ssb_zip_path):
+        logger.info(f"Ingesting SSB materials from {ssb_zip_path}...")
+        try:
+            new_oir = await ingest_ssb_zip(ssb_zip_path)
+            logger.info(f"Ingested {new_oir} OIR question(s) from SSB.zip.")
+        except Exception as e:
+            logger.error(f"SSB ingestion error: {e}")
+
+    # 7. Save state
     save_state(state)
     logger.info("Cloud Tracker finished successfully.")
 

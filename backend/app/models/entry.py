@@ -4,8 +4,7 @@ Entry model — a specific officer-entry route (e.g. SSC Tech, AFCAT GDT, TGC).
 import enum
 import uuid
 
-from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, TimestampMixin, UUIDMixin
@@ -33,10 +32,10 @@ class Entry(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "entries"
 
     force_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("forces.id"), nullable=False
+        Uuid, ForeignKey("forces.id"), nullable=False
     )
     source_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("sources.id")
+        Uuid, ForeignKey("sources.id")
     )
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -72,8 +71,8 @@ class Entry(Base, UUIDMixin, TimestampMixin):
 
     # Educational requirements
     degree_required: Mapped[str | None] = mapped_column(String(100))  # "Engineering", "Graduation"
-    # JSONB list: ["CSE","IT","ECE"] or ["ANY"]
-    accepted_branches: Mapped[list | None] = mapped_column(JSONB)
+    # JSON list: ["CSE","IT","ECE"] or ["ANY"]
+    accepted_branches: Mapped[list | None] = mapped_column(JSON)
     minimum_percentage: Mapped[float | None] = mapped_column(Float)
     class12_physics_math_required: Mapped[bool] = mapped_column(Boolean, default=False)
     final_year_allowed: Mapped[bool] = mapped_column(Boolean, default=False)

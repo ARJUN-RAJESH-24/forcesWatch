@@ -5,8 +5,7 @@ Stores WHY eligible, not just eligible=true/false.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, TimestampMixin
@@ -16,10 +15,10 @@ class UserNotificationStatus(Base, TimestampMixin):
     __tablename__ = "user_notification_status"
 
     user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id"), primary_key=True
+        Uuid, ForeignKey("users.id"), primary_key=True
     )
     notification_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("notifications.id"), primary_key=True
+        Uuid, ForeignKey("notifications.id"), primary_key=True
     )
 
     # Eligibility result
@@ -39,12 +38,12 @@ class UserNotificationStatus(Base, TimestampMixin):
     #   "gate": "N/A",
     #   "employment": "N/A"
     # }
-    eligibility_breakdown: Mapped[dict | None] = mapped_column(JSONB)
+    eligibility_breakdown: Mapped[dict | None] = mapped_column(JSON)
 
     # Notification tracking
     notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # ["telegram", "desktop"]
-    notified_via: Mapped[list | None] = mapped_column(JSONB)
+    notified_via: Mapped[list | None] = mapped_column(JSON)
     dismissed: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # Relationships

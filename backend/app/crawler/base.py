@@ -68,6 +68,7 @@ class BaseCrawler(ABC):
                 headers={"User-Agent": settings.crawler_user_agent},
                 follow_redirects=True,
                 timeout=settings.crawl_timeout_seconds,
+                verify=False,  # Accommodate NIC/Govt custom root CA certificates
             )
         return self._client
 
