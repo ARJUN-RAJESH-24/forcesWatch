@@ -222,26 +222,44 @@ async def handle_oir_command(chat_id: str, count: int = 20, time_limit: int = 15
     reply_markup = {
         "inline_keyboard": [
             [
-                {"text": "🅰️ Option A", "callback_data": f"oir_ans:{session.id}:{q.id}:A"},
-                {"text": "🅱️ Option B", "callback_data": f"oir_ans:{session.id}:{q.id}:B"},
+                {"text": "🅰️ Option A", "callback_data": f"oir_ans:{q.id}:A"},
+                {"text": "🅱️ Option B", "callback_data": f"oir_ans:{q.id}:B"},
             ],
             [
-                {"text": "🅲 Option C", "callback_data": f"oir_ans:{session.id}:{q.id}:C"},
-                {"text": "🅳 Option D", "callback_data": f"oir_ans:{session.id}:{q.id}:D"},
+                {"text": "🅲 Option C", "callback_data": f"oir_ans:{q.id}:C"},
+                {"text": "🅳 Option D", "callback_data": f"oir_ans:{q.id}:D"},
             ]
         ]
     }
     await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
 
 
-async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: str, chosen: str) -> None:
+async def handle_oir_answer(chat_id: str, question_id_str: str, chosen: str, session_id_str: str | None = None) -> None:
     """Records answer and provides immediate speed + accuracy feedback."""
     from app.ssb.oir_engine import OIREngine
+    from app.models.oir import OIRTestSession
     engine = OIREngine()
 
     try:
-        s_id = uuid.UUID(session_id_str)
         q_id = uuid.UUID(question_id_str)
+        if session_id_str:
+            s_id = uuid.UUID(session_id_str)
+        else:
+            async with AsyncSessionLocal() as session:
+                stmt = (
+                    select(OIRTestSession)
+                    .where(
+                        OIRTestSession.telegram_chat_id == chat_id,
+                        OIRTestSession.is_completed.is_(False),
+                    )
+                    .order_by(OIRTestSession.created_at.desc())
+                )
+                res = await session.execute(stmt)
+                sess = res.scalars().first()
+                if not sess:
+                    await _send("⚠️ No active OIR session found. Start one with /oir", chat_id=chat_id)
+                    return
+                s_id = sess.id
     except Exception:
         await _send("Invalid session or question ID.", chat_id=chat_id)
         return
@@ -282,12 +300,12 @@ async def handle_oir_answer(chat_id: str, session_id_str: str, question_id_str: 
             reply_markup = {
                 "inline_keyboard": [
                     [
-                        {"text": "🅰️ Option A", "callback_data": f"oir_ans:{s_id}:{next_q.id}:A"},
-                        {"text": "🅱️ Option B", "callback_data": f"oir_ans:{s_id}:{next_q.id}:B"},
+                        {"text": "🅰️ Option A", "callback_data": f"oir_ans:{next_q.id}:A"},
+                        {"text": "🅱️ Option B", "callback_data": f"oir_ans:{next_q.id}:B"},
                     ],
                     [
-                        {"text": "🅲 Option C", "callback_data": f"oir_ans:{s_id}:{next_q.id}:C"},
-                        {"text": "🅳 Option D", "callback_data": f"oir_ans:{s_id}:{next_q.id}:D"},
+                        {"text": "🅲 Option C", "callback_data": f"oir_ans:{next_q.id}:C"},
+                        {"text": "🅳 Option D", "callback_data": f"oir_ans:{next_q.id}:D"},
                     ]
                 ]
             }
@@ -1213,11 +1231,15 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         await handle_oir_command(chat_id, count=20, time_limit=15)
     elif data.startswith("oir_ans:"):
         parts = data.split(":")
-        if len(parts) == 4:
+        if len(parts) == 3:
+            q_id = parts[1]
+            chosen = parts[2]
+            await handle_oir_answer(chat_id, question_id_str=q_id, chosen=chosen)
+        elif len(parts) == 4:
             s_id = parts[1]
             q_id = parts[2]
             chosen = parts[3]
-            await handle_oir_answer(chat_id, s_id, q_id, chosen)
+            await handle_oir_answer(chat_id, question_id_str=q_id, chosen=chosen, session_id_str=s_id)
     elif data == "menu_gk":
         await handle_gk_tip_command(chat_id)
     elif data == "menu_workout":
