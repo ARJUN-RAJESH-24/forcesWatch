@@ -851,26 +851,68 @@ PAPERS_CATALOG: dict[str, dict[str, Any]] = {
         "years": {
             2026: [
                 {
+                    "id": "afcat_26_p1",
+                    "session": "AFCAT (I) 2026",
+                    "subject": "Official CBT Model Question Paper I",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-I.pdf",
+                },
+                {
+                    "id": "afcat_26_p2",
+                    "session": "AFCAT (I) 2026",
+                    "subject": "Official CBT Model Question Paper II",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-II.pdf",
+                },
+                {
+                    "id": "afcat_26_keys",
+                    "session": "AFCAT (I) 2026",
+                    "subject": "Official Answer Keys (Model Papers)",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/afcatanswers.pdf",
+                },
+                {
                     "id": "afcat_26_mock",
                     "session": "AFCAT (I) 2026",
-                    "subject": "Official CBT Practice Question Paper",
-                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-GENERAL-KNOWLEDGE-140926.pdf",
+                    "subject": "Official CBT Model Paper (Fast Download)",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-I.pdf",
                 },
             ],
             2025: [
                 {
-                    "id": "afcat_25_mock",
+                    "id": "afcat_25_p1",
                     "session": "AFCAT 2025",
-                    "subject": "Official Solved CBT Paper & Keys",
-                    "url": "https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-25-GENERAL-KNOWLEDGE-150925.pdf",
+                    "subject": "Official CBT Model Question Paper I",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-I.pdf",
+                },
+                {
+                    "id": "afcat_25_p2",
+                    "session": "AFCAT 2025",
+                    "subject": "Official CBT Model Question Paper II",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-II.pdf",
+                },
+                {
+                    "id": "afcat_25_keys",
+                    "session": "AFCAT 2025",
+                    "subject": "Official Answer Keys (Model Papers)",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/afcatanswers.pdf",
                 },
             ],
             2024: [
                 {
-                    "id": "afcat_24_mock",
+                    "id": "afcat_24_p1",
                     "session": "AFCAT 2024",
-                    "subject": "Official Solved CBT Paper & Keys",
-                    "url": "https://www.upsc.gov.in/sites/default/files/QP_CDSI2024_GENERAL-KNOWLEDGE_22042024.pdf",
+                    "subject": "Official CBT Model Question Paper I",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-I.pdf",
+                },
+                {
+                    "id": "afcat_24_p2",
+                    "session": "AFCAT 2024",
+                    "subject": "Official CBT Model Question Paper II",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/AFCAT%20Model%20Question%20Paper-II.pdf",
+                },
+                {
+                    "id": "afcat_24_keys",
+                    "session": "AFCAT 2024",
+                    "subject": "Official Answer Keys (Model Papers)",
+                    "url": "https://afcat.edcil.co.in/assets/images/downloadpaper/afcat012015/afcatanswers.pdf",
                 },
             ],
         },
@@ -890,7 +932,7 @@ async def handle_files_command(
     if exam_code == "ALL" or exam_code not in PAPERS_CATALOG:
         lines = [
             "📁 <b>OFFICIAL DEFENCE PAPERS & PYQ REPOSITORY</b>\n",
-            "<i>Strict Provenance: Official papers sourced directly from UPSC and CDAC.</i>\n",
+            "<i>Strict Provenance: Official papers sourced directly from UPSC and Indian Air Force (EdCIL).</i>\n",
             "Select an examination below to browse all available years and question papers:\n",
             "• 🪖 <b>CDS</b> — Combined Defence Services (IMA, OTA, INA, AFA)",
             "• ✈️ <b>AFCAT</b> — Air Force Common Admission Test",
@@ -1020,7 +1062,7 @@ async def handle_send_paper_command(chat_id: str, paper_id: str) -> None:
     caption = (
         f"📄 <b>{found_paper['session']}</b>\n"
         f"Subject: <b>{found_paper['subject']}</b>\n"
-        f"Official question paper sourced directly from UPSC / CDAC.\n\n"
+        f"Official question paper sourced directly from UPSC / IAF (EdCIL).\n\n"
         f"📥 <a href='{found_paper['url']}'>Direct PDF Link</a>"
     )
     success = await send_telegram_document(chat_id, found_paper["url"], caption=caption)
@@ -1055,7 +1097,7 @@ async def handle_entries_info_command(chat_id: str) -> None:
     else:
         default_entries = [
             ("UPSC CDS (Combined Defence Services)", "Graduate / Final Year", "https://upsconline.nic.in", "🟢 Twice Yearly"),
-            ("AFCAT (Air Force Common Admission Test)", "Graduate / B.Tech (60%)", "https://afcat.cdac.in", "🟢 Twice Yearly"),
+            ("AFCAT (Air Force Common Admission Test)", "Graduate / B.Tech (60%)", "https://afcat.edcil.co.in", "🟢 Twice Yearly"),
             ("Indian Army TGC (Technical Graduate Course)", "Engineering Final Year / Graduates", "https://joinindianarmy.nic.in", "🟢 Direct SSB"),
             ("Indian Army SSC Tech (Men & Women)", "Engineering Graduates", "https://joinindianarmy.nic.in", "🟢 Direct SSB"),
             ("Indian Navy SSC (IT / Executive / Tech)", "B.Tech / MCA / M.Sc", "https://joinindiannavy.gov.in", "🟢 Direct SSB"),
