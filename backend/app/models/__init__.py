@@ -6,6 +6,7 @@ from .eligibility_rule import EligibilityRule, GenderEnum
 from .entry import CommissionType, Entry, EntryType, GenderRestriction
 from .force import Force
 from .notification import Notification, NotificationStatus, SourceType
+from .pyq import Exam, ProvenanceType, Question, QuestionPaper, Topic, UserAttempt
 from .source import CrawlPriority, Source, SourceStatus
 from .user import User
 from .user_notification_status import UserNotificationStatus
@@ -29,4 +30,10 @@ __all__ = [
     "GenderEnum",
     "User",
     "UserNotificationStatus",
+    "Exam",
+    "QuestionPaper",
+    "Question",
+    "Topic",
+    "UserAttempt",
+    "ProvenanceType",
 ]

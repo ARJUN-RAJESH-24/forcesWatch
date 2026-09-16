@@ -1,0 +1,81 @@
+{
+  "exam": "CDS",
+  "subject": "Elementary Mathematics",
+  "total_questions_per_paper": 100,
+  "topics": [
+    {
+      "name": "Number System",
+      "weightage_percent": 15.0,
+      "subtopics": [
+        "Divisibility Rules & Remainders",
+        "Prime, Composite & Factors",
+        "HCF & LCM",
+        "Unit Digits & Last Two Digits",
+        "Fractions, Surds & Indices"
+      ]
+    },
+    {
+      "name": "Arithmetic",
+      "weightage_percent": 20.0,
+      "subtopics": [
+        "Percentages & Successive Changes",
+        "Profit, Loss, Discount & False Weights",
+        "Ratio, Proportion & Partnerships",
+        "Simple & Compound Interest",
+        "Time & Work, Pipes & Cisterns",
+        "Speed, Distance, Time, Trains & Boats",
+        "Averages & Mixtures/Alligations"
+      ]
+    },
+    {
+      "name": "Algebra",
+      "weightage_percent": 14.0,
+      "subtopics": [
+        "Algebraic Identities & Formulas",
+        "Linear Equations in One & Two Variables",
+        "Quadratic Equations & Roots",
+        "Polynomials, Remainder Theorem",
+        "Logarithms & Laws"
+      ]
+    },
+    {
+      "name": "Trigonometry",
+      "weightage_percent": 14.0,
+      "subtopics": [
+        "Basic Ratios & Standard Angles",
+        "Trigonometric Identities",
+        "Heights and Distances",
+        "Maxima and Minima of Trig Functions"
+      ]
+    },
+    {
+      "name": "Geometry",
+      "weightage_percent": 18.0,
+      "subtopics": [
+        "Lines, Angles & Transversals",
+        "Triangles (Congruence, Similarity, Centers)",
+        "Circles, Chords, Tangents & Cyclic Quads",
+        "Quadrilaterals & Regular Polygons"
+      ]
+    },
+    {
+      "name": "Mensuration (2D & 3D)",
+      "weightage_percent": 13.0,
+      "subtopics": [
+        "2D Areas & Perimeters of Plane Figures",
+        "3D Surface Area & Volume (Cubes, Cuboids)",
+        "Cylinders, Cones & Spheres",
+        "Frustums & Prisms/Pyramids"
+      ]
+    },
+    {
+      "name": "Statistics",
+      "weightage_percent": 6.0,
+      "subtopics": [
+        "Mean, Median & Mode of Ungrouped/Grouped Data",
+        "Frequency Polygon, Histograms & Ogives",
+        "Measures of Dispersion & Range"
+      ]
+    }
+  ]
+}

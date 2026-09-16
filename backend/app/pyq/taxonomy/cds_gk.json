@@ -1,0 +1,124 @@
+{
+  "exam": "CDS",
+  "subject": "General Knowledge",
+  "total_questions_per_paper": 120,
+  "topics": [
+    {
+      "name": "Indian Polity",
+      "weightage_percent": 14.5,
+      "subtopics": [
+        "Constitutional Framework & Preamble",
+        "Fundamental Rights & Directive Principles",
+        "Parliament & Union Executive",
+        "Judiciary (Supreme Court & High Courts)",
+        "State Executive & Legislature",
+        "Constitutional & Statutory Bodies",
+        "Amendments & Schedules",
+        "Panchayati Raj & Local Governance"
+      ]
+    },
+    {
+      "name": "General Science - Physics",
+      "weightage_percent": 11.0,
+      "subtopics": [
+        "Optics & Light Phenomena",
+        "Electricity, Magnetism & Circuits",
+        "Mechanics, Gravitation & Work-Energy",
+        "Waves, Sound & Oscillations",
+        "Thermodynamics & Heat Transfer",
+        "Nuclear Physics & Modern Devices"
+      ]
+    },
+    {
+      "name": "General Science - Chemistry",
+      "weightage_percent": 10.0,
+      "subtopics": [
+        "Periodic Classification & Properties",
+        "Acids, Bases & Salts",
+        "Metals, Non-Metals & Metallurgy",
+        "Carbon Compounds & Organic Chemistry",
+        "Chemical Bonding & Reactions",
+        "Everyday Chemistry & Polymers"
+      ]
+    },
+    {
+      "name": "General Science - Biology",
+      "weightage_percent": 11.5,
+      "subtopics": [
+        "Human Physiology & Organ Systems",
+        "Genetics, Cell Structure & Division",
+        "Plant Physiology & Botany",
+        "Diseases, Immunology & Nutrition",
+        "Ecology, Biodiversity & Wildlife"
+      ]
+    },
+    {
+      "name": "Modern Indian History",
+      "weightage_percent": 11.0,
+      "subtopics": [
+        "Revolt of 1857 & Early Resistance",
+        "Socio-Religious Reform Movements",
+        "Indian National Congress (1885-1919)",
+        "Gandhian Era & Mass Movements (1919-1947)",
+        "Constitutional Developments & Acts",
+        "Personalities & Freedom Fighters"
+      ]
+    },
+    {
+      "name": "Ancient & Medieval History",
+      "weightage_percent": 7.5,
+      "subtopics": [
+        "Indus Valley Civilization & Vedic Period",
+        "Buddhism, Jainism & Mahajanapadas",
+        "Mauryan & Gupta Empires",
+        "Delhi Sultanate & Architecture",
+        "Mughal Empire & Administration",
+        "Vijayanagara, Maratha & Bhakti Movements"
+      ]
+    },
+    {
+      "name": "Geography - Indian & Physical",
+      "weightage_percent": 15.0,
+      "subtopics": [
+        "Physiography of India & Mountain Ranges",
+        "Drainage Systems & Rivers of India",
+        "Monsoon, Climate & Natural Disasters",
+        "Soils, Agriculture & Major Crops",
+        "Minerals, Energy & Industries in India",
+        "Geomorphology & Earth Interior",
+        "Climatology, Winds & Ocean Currents"
+      ]
+    },
+    {
+      "name": "Defence & Strategic Affairs",
+      "weightage_percent": 6.5,
+      "subtopics": [
+        "Missile Systems & Defence Equipment",
+        "Joint Military Exercises & Bilateral Drills",
+        "Commands & Ranks of Armed Forces",
+        "Defence Organizations & Paramilitary Forces"
+      ]
+    },
+    {
+      "name": "Indian Economy",
+      "weightage_percent": 6.0,
+      "subtopics": [
+        "National Income & GDP Concepts",
+        "Monetary Policy, RBI & Banking",
+        "Fiscal Policy, Budget & Taxation",
+        "Inflation, Employment & Poverty Programs",
+        "Foreign Trade & Balance of Payments"
+      ]
+    },
+    {
+      "name": "Current Affairs & Static GK",
+      "weightage_percent": 7.0,
+      "subtopics": [
+        "International Summits & Treaties",
+        "Awards, Honours & Nobel Prizes",
+        "Sports, Tournaments & Champions",
+        "National Schemes & Important Days"
+      ]
+    }
+  ]
+}

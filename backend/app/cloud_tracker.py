@@ -27,6 +27,8 @@ from app.models.entry import Entry
 from app.models.notification import Notification, NotificationStatus
 from app.crawler.manager import CRAWLERS
 from app.notifier.telegram import _send, send_new_notification_alert
+from app.pyq.crawlers.upsc_pyq import UPSCPYQCrawler
+from app.pyq.seed_data import seed_pyq_data
 from app.seed.loader import load_entries, load_forces, load_sources
 
 logging.basicConfig(
@@ -120,15 +122,24 @@ async def main() -> None:
     # 1. Initialize schema & seed
     await init_db()
     await seed_data_if_needed()
+    await seed_pyq_data()
 
     # 2. Load cloud tracker state
     state = load_state()
 
-    # 3. Crawl & dispatch alerts
+    # 3. Crawl recruitment portals & dispatch alerts
     new_items = await run_cloud_crawl(state)
-    logger.info(f"Crawl completed. {new_items} new notification(s) detected.")
+    logger.info(f"Recruitment crawl completed. {new_items} new notification(s) detected.")
 
-    # 4. Save state
+    # 4. Crawl UPSC official Previous Question Papers & Answer Keys repository
+    logger.info("Scanning UPSC Previous Question Papers & Answer Keys...")
+    try:
+        new_papers = await UPSCPYQCrawler().crawl_and_sync()
+        logger.info(f"Indexed {new_papers} new official past question paper(s).")
+    except Exception as e:
+        logger.error(f"UPSC PYQ crawler error: {e}")
+
+    # 5. Save state
     save_state(state)
     logger.info("Cloud Tracker finished successfully.")
 

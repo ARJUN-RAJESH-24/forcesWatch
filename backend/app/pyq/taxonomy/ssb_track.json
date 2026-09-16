@@ -1,0 +1,107 @@
+{
+  "category": "DIRECT_TECHNICAL_ENTRIES",
+  "applicable_entries": [
+    "Army SSC Tech (Men & Women)",
+    "Army TGC (Technical Graduate Course)",
+    "Navy SSC IT",
+    "Navy SSC GS(X)",
+    "Navy SSC Engineering",
+    "IAF GATE Technical Entry"
+  ],
+  "written_exam": false,
+  "provenance_note": "Direct SSB shortlisting based on engineering degree percentage / GATE score. No written entrance exam conducted.",
+  "preparation_tracks": [
+    {
+      "stage": "Stage 1 — Screening",
+      "modules": [
+        {
+          "name": "Officer Intelligence Rating (OIR)",
+          "type": "Verbal & Non-Verbal Reasoning",
+          "topics": [
+            "Analogy & Classification",
+            "Series Completion (Number & Letter)",
+            "Dice & Cube Problems",
+            "Embedded Figures & Pattern Completion",
+            "Blood Relations & Direction Sense"
+          ]
+        },
+        {
+          "name": "Picture Perception & Discussion Test (PPDT)",
+          "type": "Story Writing, Individual Narration, Group Discussion",
+          "components": [
+            "Hazy Picture Observation (Character Age, Gender, Mood)",
+            "Past, Present, and Future of the Scene",
+            "Clear 1-minute Individual Narration",
+            "Group Consensus Discussion"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Stage 2 — Psychological Tests",
+      "modules": [
+        {
+          "name": "Thematic Apperception Test (TAT)",
+          "description": "11 clear picture prompts + 1 blank slide (4 minutes per story)"
+        },
+        {
+          "name": "Word Association Test (WAT)",
+          "description": "60 words presented for 15 seconds each"
+        },
+        {
+          "name": "Situation Reaction Test (SRT)",
+          "description": "60 practical real-life dilemma situations in 30 minutes"
+        },
+        {
+          "name": "Self Description Test (SDT)",
+          "description": "5 paragraphs: Parents, Teachers/Boss, Friends, Self, Improvements"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 2 — GTO (Group Testing Officer) Tasks",
+      "modules": [
+        {"name": "Group Discussion (GD)"},
+        {"name": "Group Planning Exercise (GPE)"},
+        {"name": "Progressive Group Task (PGT)"},
+        {"name": "Half Group Task (HGT)"},
+        {"name": "Individual Obstacles (IO)"},
+        {"name": "Command Task (CT)"},
+        {"name": "Final Group Task (FGT)"}
+      ]
+    },
+    {
+      "stage": "Stage 2 — Technical Personal Interview",
+      "engineering_disciplines": [
+        {
+          "branch": "Computer Science & Engineering (CSE / IT)",
+          "core_topics": [
+            "Operating Systems (Processes, Threads, Deadlocks, Memory Management)",
+            "Database Management Systems (Normalization, SQL, Indexing, ACID)",
+            "Computer Networks (OSI Layers, TCP/IP, Routing, Firewalls, DNS)",
+            "Cybersecurity & Encryption (Symmetric/Asymmetric, Hash, Defence Cyber Agency)",
+            "Final Year B.Tech Project in-depth walkthrough"
+          ]
+        },
+        {
+          "branch": "Electronics & Communication (ECE / EE)",
+          "core_topics": [
+            "Signals & Systems, Modulation (AM/FM, Digital Modulation)",
+            "Radar & Satellite Communications",
+            "Microprocessors & Embedded Systems",
+            "Power Electronics & Electrical Machines"
+          ]
+        },
+        {
+          "branch": "Mechanical Engineering",
+          "core_topics": [
+            "Thermodynamics & IC Engines",
+            "Fluid Mechanics & Hydraulics",
+            "Strength of Materials & Machine Design",
+            "Manufacturing Processes"
+          ]
+        }
+      ]
+    }
+  ]
+}
