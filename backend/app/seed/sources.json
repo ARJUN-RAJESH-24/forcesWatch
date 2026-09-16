@@ -1,0 +1,62 @@
+[
+  {
+    "source_id": "UPSC",
+    "organisation": "Union Public Service Commission",
+    "url": "https://www.upsc.gov.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "UPSC_CAL",
+    "organisation": "Union Public Service Commission",
+    "url": "https://www.upsc.gov.in/examinations/exam-calendar",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "UPSC_APP",
+    "organisation": "Union Public Service Commission",
+    "url": "https://upsconline.nic.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "ARMY",
+    "organisation": "Indian Army",
+    "url": "https://www.joinindianarmy.nic.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "NAVY",
+    "organisation": "Indian Navy",
+    "url": "https://www.joinindiannavy.gov.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "IAF",
+    "organisation": "Indian Air Force",
+    "url": "https://careerairforce.gov.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "AFCAT",
+    "organisation": "Indian Air Force – AFCAT Portal",
+    "url": "https://afcat.edcil.co.in",
+    "crawl_priority": "HIGH"
+  },
+  {
+    "source_id": "ICG",
+    "organisation": "Indian Coast Guard",
+    "url": "https://www.indiancoastguard.gov.in/recruitment",
+    "crawl_priority": "MEDIUM"
+  },
+  {
+    "source_id": "ICG_APP",
+    "organisation": "Indian Coast Guard – CDAC Application Portal",
+    "url": "https://joinindiancoastguard.cdac.in",
+    "crawl_priority": "MEDIUM"
+  },
+  {
+    "source_id": "TA",
+    "organisation": "Territorial Army",
+    "url": "https://www.territorialarmy.in",
+    "crawl_priority": "LOW"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Indian Army",
+    "abbreviation": "ARMY",
+    "color": "#16A34A",
+    "description": "Indian Army officer-entry routes for graduates"
+  },
+  {
+    "name": "Indian Navy",
+    "abbreviation": "NAVY",
+    "color": "#2563EB",
+    "description": "Indian Navy officer-entry routes for graduates"
+  },
+  {
+    "name": "Indian Air Force",
+    "abbreviation": "IAF",
+    "color": "#7C3AED",
+    "description": "Indian Air Force officer-entry routes for graduates"
+  },
+  {
+    "name": "CAPF",
+    "abbreviation": "CAPF",
+    "color": "#B45309",
+    "description": "Central Armed Police Forces under Ministry of Home Affairs"
+  },
+  {
+    "name": "Indian Coast Guard",
+    "abbreviation": "ICG",
+    "color": "#0891B2",
+    "description": "Indian Coast Guard officer-entry routes"
+  },
+  {
+    "name": "Territorial Army",
+    "abbreviation": "TA",
+    "color": "#65A30D",
+    "description": "Territorial Army civilian officer commission"
+  }
+]

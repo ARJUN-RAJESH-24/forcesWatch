@@ -1,0 +1,136 @@
+"""
+Telegram notifier — sends alerts via python-telegram-bot.
+Supports urgency levels: IMMEDIATE, DEADLINE, UPCOMING, NEW_ENTRY.
+"""
+import logging
+from enum import Enum
+
+from app.config import get_settings
+
+logger = logging.getLogger(__name__)
+settings = get_settings()
+
+
+class UrgencyLevel(str, Enum):
+    IMMEDIATE = "IMMEDIATE"     # 🔴 Registration OPEN + eligible
+    DEADLINE = "DEADLINE"       # 🟠 Application closes in ≤ 72h
+    UPCOMING = "UPCOMING"       # 🔵 Opens in ≤ 7 days
+    NEW_ENTRY = "NEW_ENTRY"     # 🟣 New notification detected
+
+
+URGENCY_EMOJI = {
+    UrgencyLevel.IMMEDIATE: "🔴",
+    UrgencyLevel.DEADLINE: "🟠",
+    UrgencyLevel.UPCOMING: "🔵",
+    UrgencyLevel.NEW_ENTRY: "🟣",
+}
+
+
+async def _send(message: str) -> None:
+    """Core send function using direct Telegram Bot API."""
+    if not settings.telegram_enabled:
+        logger.debug("Telegram not configured — skipping notification")
+        return
+
+    try:
+        import httpx
+        url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage"
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                url,
+                json={
+                    "chat_id": settings.telegram_chat_id,
+                    "text": message,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": False,
+                },
+            )
+            if resp.is_success:
+                logger.info("📱 Telegram notification sent")
+            else:
+                logger.error(f"Telegram send failed ({resp.status_code}): {resp.text}")
+    except Exception as exc:
+        logger.error(f"Telegram send failed: {exc}")
+
+
+async def send_new_notification_alert(
+    entry_name: str,
+    notification_number: str | None,
+    source_url: str,
+) -> None:
+    """🟣 New official notification detected."""
+    num_str = f" ({notification_number})" if notification_number else ""
+    message = (
+        f"🟣 <b>NEW OFFICIAL NOTIFICATION DETECTED</b>\n\n"
+        f"📋 <b>{entry_name}{num_str}</b>\n"
+        f"Source: {source_url}\n\n"
+        f"<i>Eligibility check running...</i>"
+    )
+    await _send(message)
+
+
+async def send_registration_open_alert(
+    entry_name: str,
+    notification_number: str | None,
+    deadline: str,
+    application_url: str | None,
+    notification_url: str | None,
+    eligible: bool,
+    breakdown: dict,
+) -> None:
+    """🔴 Registration is OPEN."""
+    num_str = f" {notification_number}" if notification_number else ""
+    eligibility_icon = "✅ You appear <b>ELIGIBLE</b>" if eligible else "❌ You may <b>NOT</b> be eligible"
+    breakdown_lines = "\n".join(
+        f"  {'✓' if v is True else '⚠' if v == 'VERIFY' else '✗' if v is False else '—'} {k.replace('_', ' ').title()}"
+        for k, v in breakdown.items()
+        if v != "N/A"
+    )
+    apply_link = f'\n\n<a href="{application_url}">📝 Apply Now</a>' if application_url else ""
+    notif_link = f' | <a href="{notification_url}">📄 Notification</a>' if notification_url else ""
+
+    message = (
+        f"🔴 <b>REGISTRATION OPEN</b>\n\n"
+        f"<b>{entry_name}{num_str}</b>\n"
+        f"📅 Apply by: <b>{deadline}</b>\n\n"
+        f"{eligibility_icon}\n"
+        f"{breakdown_lines}"
+        f"{apply_link}{notif_link}"
+    )
+    await _send(message)
+
+
+async def send_deadline_alert(
+    entry_name: str,
+    notification_number: str | None,
+    hours_remaining: int,
+    application_url: str | None,
+) -> None:
+    """🟠 Application deadline approaching."""
+    num_str = f" {notification_number}" if notification_number else ""
+    apply_link = f'\n<a href="{application_url}">📝 Apply Now</a>' if application_url else ""
+
+    message = (
+        f"🟠 <b>DEADLINE ALERT</b>\n\n"
+        f"<b>{entry_name}{num_str}</b>\n"
+        f"⏰ Application closes in <b>{hours_remaining} hours</b>!"
+        f"{apply_link}"
+    )
+    await _send(message)
+
+
+async def send_upcoming_alert(
+    entry_name: str,
+    notification_number: str | None,
+    days_until_open: int,
+    source_url: str,
+) -> None:
+    """🔵 Registration opening soon."""
+    num_str = f" {notification_number}" if notification_number else ""
+    message = (
+        f"🔵 <b>COMING SOON</b>\n\n"
+        f"<b>{entry_name}{num_str}</b>\n"
+        f"📅 Registration opens in <b>{days_until_open} day(s)</b>\n"
+        f"🔗 {source_url}"
+    )
+    await _send(message)
