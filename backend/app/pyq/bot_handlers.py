@@ -333,43 +333,124 @@ async def handle_news_command(chat_id: str, category_filter: str = "ALL") -> Non
 # ─── Mission-Defence Curated Resources & Physical Fitness Handlers ───────────
 
 async def handle_books_command(chat_id: str, exam_code: str = "ALL") -> None:
-    """Sends recommended textbooks and core preparation combos."""
+    """Sends recommended textbooks and core preparation combos from Physics Wallah and top publishers."""
     from app.resources.service import resources_service
-    books = resources_service.get_books(exam_code if exam_code != "ALL" else None)
-    combos = resources_service.get_combos()
+    exam_upper = exam_code.upper()
+    is_pw_filter = exam_upper in ("PW", "PHYSICSWALLAH", "PHYSICS_WALLAH")
 
-    lines = [f"📚 <b>RECOMMENDED DEFENCE PREPARATION TEXTBOOKS ({exam_code})</b>\n"]
+    if is_pw_filter:
+        books = resources_service.get_pw_books()
+        header_title = "PHYSICS WALLAH (DEFENCE WALLAH) SPECIALS"
+    else:
+        books = resources_service.get_books(exam_upper if exam_upper != "ALL" else None)
+        header_title = f"{exam_upper} PREPARATION TEXTBOOKS"
+
+    lines = [
+        f"📚 <b>RECOMMENDED {header_title} (2025–2026 EDITIONS)</b>\n",
+        "<i>Curated from Physics Wallah Store, Arihant, Disha, and standard academic authorities.</i>\n",
+    ]
+
     for b in books:
-        lines.append(f"• <b>{b['title']}</b> [{b['examTarget']}]\n  <i>{b['description']}</i>\n")
+        pub = b.get("publisher", "Standard Publisher")
+        yr = b.get("edition_year", "2025/2026")
+        tag = f"[{b.get('examTarget', 'ALL')}]"
+        badge = "⚡ <b>[PW Official]</b> " if b.get("is_pw") else ""
+        store_link = f" — <a href='{b['url']}'>View / Order Online</a>" if b.get("url") else ""
+        lines.append(
+            f"• {badge}<b>{b['title']}</b> {tag}\n"
+            f"  🏢 <i>Publisher:</i> {pub} ({yr} Edition)\n"
+            f"  📖 <i>{b['description']}</i>{store_link}\n"
+        )
 
-    if combos and exam_code in ("ALL", "CDS"):
-        lines.append("⚡ <b>RECOMMENDED CORE STUDY COMBO:</b>")
+    combos = resources_service.get_combos()
+    if combos and (exam_upper in ("ALL", "CDS") or is_pw_filter):
+        lines.append("⚡ <b>RECOMMENDED CORE STUDY COMBOS:</b>")
         for c in combos:
-            lines.append(f"  • {c['title']} — {c['description']}")
+            lines.append(f"• <b>{c['title']}</b>\n  <i>{c['description']}</i>")
 
-    await _send("\n".join(lines))
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "🪖 CDS Books", "callback_data": "books_exam_CDS"},
+                {"text": "⚡ PW Specials", "callback_data": "books_pw"},
+            ],
+            [
+                {"text": "⚔️ NDA Books", "callback_data": "books_exam_NDA"},
+                {"text": "✈️ AFCAT Books", "callback_data": "books_exam_AFCAT"},
+            ],
+            [
+                {"text": "🛡️ CAPF AC Books", "callback_data": "books_exam_CAPF"},
+                {"text": "📚 All Books", "callback_data": "books_all"},
+            ],
+            [
+                {"text": "📺 YouTube Playlists", "callback_data": "menu_playlists"},
+                {"text": "🔙 Main Menu", "callback_data": "menu_main"},
+            ],
+        ]
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
 
 
 async def handle_playlists_command(chat_id: str, exam_code: str = "ALL") -> None:
     """Sends direct YouTube course playlists and top recommended study channels."""
     from app.resources.service import resources_service
-    playlists = resources_service.get_playlists(exam_code if exam_code != "ALL" else None)
-    channels = resources_service.get_youtube_channels(exam_code if exam_code != "ALL" else None)
+    exam_upper = exam_code.upper()
+    is_pw_filter = exam_upper in ("PW", "DEFENCEWALLAH", "PHYSICSWALLAH", "PHYSICS_WALLAH")
 
-    lines = [f"📺 <b>VERIFIED STUDY PLAYLISTS & CHANNELS ({exam_code})</b>\n"]
+    if is_pw_filter:
+        playlists = resources_service.get_playlists(only_pw=True)
+        channels = resources_service.get_youtube_channels(only_pw=True)
+        header_title = "DEFENCE WALLAH (PHYSICS WALLAH) SERIES"
+    else:
+        playlists = resources_service.get_playlists(exam_upper if exam_upper != "ALL" else None)
+        channels = resources_service.get_youtube_channels(exam_upper if exam_upper != "ALL" else None)
+        header_title = f"{exam_upper} STUDY PLAYLISTS & CHANNELS"
+
+    lines = [
+        f"📺 <b>VERIFIED YOUTUBE {header_title} (2025–2026)</b>\n",
+        "<i>Free high-yield video lectures, full marathons, and subject series on YouTube.</i>\n",
+    ]
+
     if playlists:
-        lines.append("🎯 <b>Targeted Subject Playlists:</b>")
+        lines.append("🎯 <b>Targeted Course Playlists & Marathons:</b>")
         for p in playlists:
-            url_part = f" — <a href='{p['url']}'>Watch Playlist</a>" if p.get("url") else ""
-            lines.append(f"• <b>{p['title']}</b> [{p['examTarget']}]{url_part}\n  <i>{p['description']}</i>")
+            url_part = f" — <a href='{p['url']}'>Watch Series / Playlist</a>" if p.get("url") else ""
+            badge = "⚡ [PW] " if p.get("is_pw") else ""
+            yr = f"({p.get('year', 2026)} Series)"
+            lines.append(
+                f"• {badge}<b>{p['title']}</b> [{p['examTarget']}] {yr}{url_part}\n"
+                f"  📺 <i>Channel:</i> {p.get('channel', 'YouTube')} | <i>Subject:</i> {p.get('subject', 'General')}\n"
+                f"  <i>{p.get('description', '')}</i>\n"
+            )
 
     if channels:
-        lines.append("\n⭐ <b>Top Recommended Channels:</b>")
+        lines.append("⭐ <b>Top Recommended Defence YouTube Channels:</b>")
         for ch in channels[:5]:
-            url_part = f" (<a href='{ch['url']}'>Channel Link</a>)" if ch.get("url") else ""
-            lines.append(f"• <b>{ch['title']}</b>{url_part} — {ch['description']} ({ch['language']})")
+            url_part = f" (<a href='{ch['url']}'>Open Channel</a>)" if ch.get("url") else ""
+            badge = "⚡ " if ch.get("is_pw") else "• "
+            lines.append(f"{badge}<b>{ch['title']}</b>{url_part} — {ch['description']} ({ch.get('language', 'Hindi')})")
 
-    await _send("\n".join(lines))
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "🪖 CDS Videos", "callback_data": "playlists_exam_CDS"},
+                {"text": "⚡ Defence Wallah (PW)", "callback_data": "playlists_pw"},
+            ],
+            [
+                {"text": "⚔️ NDA Videos", "callback_data": "playlists_exam_NDA"},
+                {"text": "✈️ AFCAT Videos", "callback_data": "playlists_exam_AFCAT"},
+            ],
+            [
+                {"text": "🛡️ CAPF Videos", "callback_data": "playlists_exam_CAPF"},
+                {"text": "📺 All Playlists", "callback_data": "playlists_all"},
+            ],
+            [
+                {"text": "📚 Recommended Books", "callback_data": "menu_books"},
+                {"text": "🔙 Main Menu", "callback_data": "menu_main"},
+            ],
+        ]
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
 
 
 async def handle_gk_tip_command(chat_id: str) -> None:
@@ -430,8 +511,8 @@ async def handle_menu_command(chat_id: str) -> None:
         "• <code>/news DEFENCE</code> | <code>/news NATIONAL</code>\n\n"
         "🪖 <b>RECRUITMENT INFORMATION:</b>\n"
         "• <code>/entries</code> or <code>/info</code> — Active & upcoming entries, eligibility & deadlines\n"
-        "• <code>/books</code> — Standard preparation textbooks & recommended 5-book combo\n"
-        "• <code>/playlists</code> — Free targeted course playlists & lectures\n\n"
+        "• <code>/books</code> — Standard textbooks & Physics Wallah Specials (<code>/books PW</code>)\n"
+        "• <code>/playlists</code> — Targeted YouTube series & Defence Wallah marathons (<code>/playlists PW</code>)\n\n"
         "🎯 <b>PREPARATION & TESTING:</b>\n"
         "• <code>/practice [CDS|AFCAT]</code> — Interactive question with instant grading\n"
         "• <code>/oir [count] [time]</code> — Timed Officer Intelligence Rating aptitude test\n"
@@ -785,10 +866,20 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         await handle_news_command(chat_id, "NATIONAL")
     elif data == "menu_entries":
         await handle_entries_info_command(chat_id)
-    elif data == "menu_books":
+    elif data in ["menu_books", "books_all"]:
         await handle_books_command(chat_id, "ALL")
-    elif data == "menu_playlists":
+    elif data == "books_pw":
+        await handle_books_command(chat_id, "PW")
+    elif data.startswith("books_exam_"):
+        exam = data.split("_")[2]
+        await handle_books_command(chat_id, exam)
+    elif data in ["menu_playlists", "playlists_all"]:
         await handle_playlists_command(chat_id, "ALL")
+    elif data == "playlists_pw":
+        await handle_playlists_command(chat_id, "PW")
+    elif data.startswith("playlists_exam_"):
+        exam = data.split("_")[2]
+        await handle_playlists_command(chat_id, exam)
     elif data == "menu_practice":
         await handle_practice_command(chat_id, "CDS")
     elif data == "menu_oir":

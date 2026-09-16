@@ -171,7 +171,15 @@ async def main() -> None:
         except Exception as err:
             logger.warning(f"Failed to dispatch daily briefing: {err}")
 
-    # 8. Process any pending interactive Telegram user commands
+    # 8. Synchronize Study Resources (Playlists & Books from Physics Wallah, Arihant, etc.)
+    logger.info("Synchronizing study resources and YouTube playlists...")
+    try:
+        from app.resources.updater import StudyResourcesUpdater
+        StudyResourcesUpdater().sync_resources()
+    except Exception as e:
+        logger.warning(f"Study resources sync error: {e}")
+
+    # 9. Process any pending interactive Telegram user commands
     try:
         from app.pyq.bot_listener import process_pending_updates
         drained = await process_pending_updates()
@@ -180,7 +188,7 @@ async def main() -> None:
     except Exception as e:
         logger.warning(f"Pending updates processing error: {e}")
 
-    # 9. Save state
+    # 10. Save state
     save_state(state)
     logger.info("Cloud Tracker finished successfully.")
 

@@ -70,6 +70,18 @@ async def process_message(chat_id: str, text: str) -> None:
         exam = parts[1].upper() if len(parts) > 1 else "ALL"
         await handle_playlists_command(chat_id, exam_code=exam)
 
+    elif cmd in ["/refresh_resources", "/sync_resources"]:
+        from app.resources.service import resources_service
+        data = resources_service.refresh(force=True)
+        await _send(
+            f"✅ <b>STUDY RESOURCES SYNCHRONIZED!</b>\n\n"
+            f"• 📚 Books: <b>{len(data.get('books', []))}</b> (Physics Wallah, Arihant, Disha, Lucent)\n"
+            f"• 📺 YouTube Series: <b>{len(data.get('playlists', []))}</b> (Defence Wallah, CDS Journey, etc.)\n"
+            f"• 📅 Edition Coverage: <b>2025–2026</b>\n"
+            f"• 🕒 Last Updated: <code>{data.get('last_updated', '')}</code>",
+            chat_id=chat_id,
+        )
+
     elif cmd in ["/gk", "/tip"]:
         await handle_gk_tip_command(chat_id)
 

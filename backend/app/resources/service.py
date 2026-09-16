@@ -12,42 +12,72 @@ class ResourcesService:
     def _load(self) -> Dict[str, Any]:
         if self._data is None:
             if not RESOURCES_FILE.exists():
-                return {
-                    "books": [],
-                    "youtube_channels": [],
-                    "playlists": [],
-                    "combos": [],
-                    "gk_tips": [],
-                    "workouts": [],
-                    "pft_standards": {}
-                }
-            with open(RESOURCES_FILE, "r", encoding="utf-8") as f:
-                self._data = json.load(f)
+                try:
+                    from app.resources.updater import StudyResourcesUpdater
+                    self._data = StudyResourcesUpdater().sync_resources(force=True)
+                except Exception:
+                    self._data = {
+                        "books": [],
+                        "youtube_channels": [],
+                        "playlists": [],
+                        "combos": [],
+                        "gk_tips": [],
+                        "workouts": [],
+                        "pft_standards": {}
+                    }
+            else:
+                with open(RESOURCES_FILE, "r", encoding="utf-8") as f:
+                    self._data = json.load(f)
+        return self._data
+
+    def refresh(self, force: bool = True) -> Dict[str, Any]:
+        from app.resources.updater import StudyResourcesUpdater
+        self._data = StudyResourcesUpdater().sync_resources(force=force)
         return self._data
 
     def get_all(self) -> Dict[str, Any]:
         return self._load()
 
-    def get_books(self, exam: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_books(
+        self,
+        exam: Optional[str] = None,
+        publisher: Optional[str] = None,
+        only_pw: bool = False
+    ) -> List[Dict[str, Any]]:
         books = self._load().get("books", [])
-        if not exam:
-            return books
-        exam_upper = exam.upper()
-        return [b for b in books if b.get("examTarget") in (exam_upper, "ALL")]
+        filtered = books
+        if exam and exam.upper() != "ALL":
+            exam_upper = exam.upper()
+            filtered = [b for b in filtered if b.get("examTarget") in (exam_upper, "ALL")]
+        if only_pw:
+            filtered = [b for b in filtered if b.get("is_pw") is True or "physics wallah" in (b.get("publisher") or "").lower()]
+        elif publisher:
+            pub_lower = publisher.lower()
+            filtered = [b for b in filtered if pub_lower in (b.get("publisher") or "").lower()]
+        return filtered
 
-    def get_youtube_channels(self, exam: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_pw_books(self, exam: Optional[str] = None) -> List[Dict[str, Any]]:
+        return self.get_books(exam=exam, only_pw=True)
+
+    def get_youtube_channels(self, exam: Optional[str] = None, only_pw: bool = False) -> List[Dict[str, Any]]:
         channels = self._load().get("youtube_channels", [])
-        if not exam:
-            return channels
-        exam_upper = exam.upper()
-        return [c for c in channels if c.get("examTarget") in (exam_upper, "ALL")]
+        filtered = channels
+        if exam and exam.upper() != "ALL":
+            exam_upper = exam.upper()
+            filtered = [c for c in filtered if c.get("examTarget") in (exam_upper, "ALL")]
+        if only_pw:
+            filtered = [c for c in filtered if c.get("is_pw") is True or "defence wallah" in (c.get("title") or "").lower()]
+        return filtered
 
-    def get_playlists(self, exam: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_playlists(self, exam: Optional[str] = None, only_pw: bool = False) -> List[Dict[str, Any]]:
         playlists = self._load().get("playlists", [])
-        if not exam:
-            return playlists
-        exam_upper = exam.upper()
-        return [p for p in playlists if p.get("examTarget") in (exam_upper, "ALL")]
+        filtered = playlists
+        if exam and exam.upper() != "ALL":
+            exam_upper = exam.upper()
+            filtered = [p for p in filtered if p.get("examTarget") in (exam_upper, "ALL")]
+        if only_pw:
+            filtered = [p for p in filtered if p.get("is_pw") is True or "defence wallah" in (p.get("channel") or "").lower()]
+        return filtered
 
     def get_combos(self) -> List[Dict[str, Any]]:
         return self._load().get("combos", [])
