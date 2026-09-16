@@ -26,31 +26,54 @@ URGENCY_EMOJI = {
 }
 
 
-async def _send(message: str) -> None:
+async def _send(
+    message: str,
+    chat_id: str | None = None,
+    reply_markup: dict | None = None,
+) -> None:
     """Core send function using direct Telegram Bot API."""
-    if not settings.telegram_enabled:
+    if not settings.telegram_bot_token:
         logger.debug("Telegram not configured — skipping notification")
+        return
+
+    target_chat = chat_id or settings.telegram_chat_id
+    if not target_chat:
         return
 
     try:
         import httpx
         url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage"
+        payload = {
+            "chat_id": target_chat,
+            "text": message,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
+
         async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(
-                url,
-                json={
-                    "chat_id": settings.telegram_chat_id,
-                    "text": message,
-                    "parse_mode": "HTML",
-                    "disable_web_page_preview": False,
-                },
-            )
+            resp = await client.post(url, json=payload)
             if resp.is_success:
-                logger.info("📱 Telegram notification sent")
+                logger.info(f"📱 Telegram message sent to {target_chat}")
             else:
                 logger.error(f"Telegram send failed ({resp.status_code}): {resp.text}")
     except Exception as exc:
         logger.error(f"Telegram send failed: {exc}")
+
+
+async def answer_callback_query(callback_query_id: str, text: str = "") -> None:
+    """Acknowledges an inline keyboard tap."""
+    if not settings.telegram_bot_token:
+        return
+    try:
+        import httpx
+        url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/answerCallbackQuery"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            await client.post(url, json={"callback_query_id": callback_query_id, "text": text})
+    except Exception as e:
+        logger.debug(f"Failed to answer callback query: {e}")
+
 
 
 async def send_new_notification_alert(

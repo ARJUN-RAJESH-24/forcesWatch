@@ -403,5 +403,214 @@ async def handle_workout_command(chat_id: str) -> None:
         f"• <b>Pull-ups:</b> {pft.get('pullups', '8-10 dead-hang')}\n"
         f"• <b>Sit-ups:</b> {pft.get('situps', '40 in 60s')}"
     )
-    await _send(msg)
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "💡 Daily GK Card", "callback_data": "menu_gk"},
+                {"text": "🎯 Practice PYQ", "callback_data": "menu_practice"},
+            ],
+            [{"text": "🔙 Back to Menu", "callback_data": "menu_main"}]
+        ]
+    }
+    await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
+
+
+# ─── Navigation & Interactive Command Menu ──────────────────────────────────
+
+async def handle_menu_command(chat_id: str) -> None:
+    """Sends the master command dashboard with interactive inline keyboard buttons."""
+    msg = (
+        "🛡️ <b>FORCESWATCH — MAIN COMMAND MENU</b>\n\n"
+        "Welcome to ForcesWatch! Access official defence papers, news, entries, and preparation tools below:\n\n"
+        "📁 <b>FILES & PAPERS:</b>\n"
+        "• <code>/files</code> — Official UPSC CDS/AFCAT/CAPF Question Papers & Answer Keys\n"
+        "• <code>/files CDS</code> | <code>/files AFCAT</code> | <code>/files CAPF</code>\n\n"
+        "📰 <b>OFFICIAL NEWS & CURRENT AFFAIRS:</b>\n"
+        "• <code>/news</code> — Latest verified defence briefings from NewsOnAir & DD News\n"
+        "• <code>/news DEFENCE</code> | <code>/news NATIONAL</code>\n\n"
+        "🪖 <b>RECRUITMENT INFORMATION:</b>\n"
+        "• <code>/entries</code> or <code>/info</code> — Active & upcoming entries, eligibility & deadlines\n"
+        "• <code>/books</code> — Standard preparation textbooks & recommended 5-book combo\n"
+        "• <code>/playlists</code> — Free targeted course playlists & lectures\n\n"
+        "🎯 <b>PREPARATION & TESTING:</b>\n"
+        "• <code>/practice [CDS|AFCAT]</code> — Interactive question with instant grading\n"
+        "• <code>/oir [count] [time]</code> — Timed Officer Intelligence Rating aptitude test\n"
+        "• <code>/trends</code> — 10-year official topic weightage analysis\n"
+        "• <code>/stats</code> — Your practice accuracy & identified weak areas\n\n"
+        "⚡ <b>DAILY CADET READINESS:</b>\n"
+        "• <code>/gk</code> — Daily high-yield repeated PYQ flashcard\n"
+        "• <code>/workout</code> — Today's cadet physical readiness drill & PFT benchmarks\n"
+        "• <code>/wat</code> | <code>/srt</code> | <code>/ssb</code> — SSB psychological preparation\n\n"
+        "<i>Tap a quick-action button below to open immediately:</i>"
+    )
+
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "📁 Files & Papers", "callback_data": "menu_files"},
+                {"text": "📰 Defence News", "callback_data": "menu_news"},
+            ],
+            [
+                {"text": "🪖 Recruitment Info", "callback_data": "menu_entries"},
+                {"text": "📚 Books & Playlists", "callback_data": "menu_books"},
+            ],
+            [
+                {"text": "🎯 Daily Practice", "callback_data": "menu_practice"},
+                {"text": "🧠 Timed OIR Test", "callback_data": "menu_oir"},
+            ],
+            [
+                {"text": "💡 Daily GK Card", "callback_data": "menu_gk"},
+                {"text": "🏋️‍♂️ Cadet Workout", "callback_data": "menu_workout"},
+            ],
+            [
+                {"text": "🎖️ SSB Psychology", "callback_data": "menu_ssb"},
+                {"text": "📊 My Stats", "callback_data": "menu_stats"},
+            ],
+        ]
+    }
+    await _send(msg, chat_id=chat_id, reply_markup=reply_markup)
+
+
+async def handle_files_command(chat_id: str, exam_code: str = "ALL") -> None:
+    """Lists official previous question papers with direct official download links."""
+    exam_filter = exam_code.upper()
+
+    # Query QuestionPaper from database if available
+    async with AsyncSessionLocal() as session:
+        query = select(QuestionPaper).order_by(QuestionPaper.year.desc())
+        if exam_filter != "ALL":
+            query = query.where(QuestionPaper.exam_code == exam_filter)
+        res = await session.execute(query)
+        db_papers = list(res.scalars().all())
+
+    lines = [f"📁 <b>OFFICIAL QUESTION PAPERS REPOSITORY ({exam_filter})</b>\n"]
+    lines.append("<i>Strict Provenance: Official papers sourced directly from UPSC and recruiting directorates.</i>\n")
+
+    if db_papers:
+        for p in db_papers[:8]:
+            download = f" — <a href='{p.pdf_source_url}'>Download PDF</a>" if p.pdf_source_url else ""
+            lines.append(f"📄 <b>{p.exam_code} {p.year} [{p.session}]</b> — {p.subject}{download}")
+    else:
+        official_catalog = [
+            ("CDS 2026 (I)", "General Knowledge", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("CDS 2026 (I)", "Elementary Mathematics", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("CDS 2026 (I)", "English", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("CDS 2025 (II)", "General Knowledge", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("CDS 2025 (II)", "Elementary Mathematics", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("CAPF AC 2025", "General Ability & Intelligence (Paper I)", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("NDA 2025 (II)", "Mathematics & GAT", "https://upsc.gov.in/examinations/previous-question-papers"),
+            ("AFCAT 2025", "Sample & Model Practice Papers", "https://afcat.cdac.in"),
+        ]
+        for exam_title, sub, url in official_catalog:
+            if exam_filter == "ALL" or exam_filter in exam_title:
+                lines.append(f"📄 <b>{exam_title}</b> — {sub}\n   🔗 <a href='{url}'>Official UPSC / CDAC Portal</a>\n")
+
+    lines.append("\n💡 <i>To practice questions directly in Telegram, send:</i> <code>/practice CDS</code>")
+    lines.append("💡 <i>To test timed OIR aptitude, send:</i> <code>/oir 20 15</code>")
+
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "CDS Papers", "callback_data": "files_cds"},
+                {"text": "CAPF Papers", "callback_data": "files_capf"},
+                {"text": "NDA Papers", "callback_data": "files_nda"},
+            ],
+            [
+                {"text": "🎯 Practice Questions", "callback_data": "menu_practice"},
+                {"text": "🔙 Back to Menu", "callback_data": "menu_main"},
+            ]
+        ]
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+
+
+async def handle_entries_info_command(chat_id: str) -> None:
+    """Lists current recruitment entries, eligibility criteria, and official portals."""
+    async with AsyncSessionLocal() as session:
+        from app.models.entry import Entry
+        res = await session.execute(select(Entry).order_by(Entry.name))
+        entries = list(res.scalars().all())
+
+    lines = ["🪖 <b>OFFICIAL ARMED FORCES RECRUITMENT ENTRIES</b>\n"]
+    lines.append("<i>Live monitoring active across Army, Navy, Air Force, UPSC, Coast Guard, TA.</i>\n")
+
+    if entries:
+        for e in entries[:8]:
+            status_icon = "🟢" if e.is_active else "⚪"
+            force_title = e.force_id.replace("_", " ").title() if e.force_id else "Defence"
+            lines.append(
+                f"{status_icon} <b>{e.name}</b> ({force_title})\n"
+                f"   • Type: {e.entry_type}\n"
+                f"   • Portal: <a href='{e.official_url}'>Official Application Link</a>\n"
+            )
+    else:
+        default_entries = [
+            ("UPSC CDS (Combined Defence Services)", "Graduate / Final Year", "https://upsconline.nic.in", "🟢 Twice Yearly"),
+            ("AFCAT (Air Force Common Admission Test)", "Graduate / B.Tech (60%)", "https://afcat.cdac.in", "🟢 Twice Yearly"),
+            ("Indian Army TGC (Technical Graduate Course)", "Engineering Final Year / Graduates", "https://joinindianarmy.nic.in", "🟢 Direct SSB"),
+            ("Indian Army SSC Tech (Men & Women)", "Engineering Graduates", "https://joinindianarmy.nic.in", "🟢 Direct SSB"),
+            ("Indian Navy SSC (IT / Executive / Tech)", "B.Tech / MCA / M.Sc", "https://joinindiannavy.gov.in", "🟢 Direct SSB"),
+            ("CAPF Assistant Commandants", "Graduates (Age 20-25)", "https://upsconline.nic.in", "🟢 Annual"),
+            ("Territorial Army Officers", "Employed Graduates (Age 18-42)", "https://jointerritorialarmy.gov.in", "🟡 Annual"),
+        ]
+        for name, elig, url, cycle in default_entries:
+            lines.append(f"• <b>{name}</b> — {cycle}\n   <i>Eligibility: {elig}</i>\n   🔗 <a href='{url}'>Apply Online</a>\n")
+
+    lines.append("\n💡 <i>To view recommended textbooks:</i> <code>/books</code>")
+    lines.append("💡 <i>To view free video playlists:</i> <code>/playlists</code>")
+
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "📚 Textbooks", "callback_data": "menu_books"},
+                {"text": "📺 Video Playlists", "callback_data": "menu_playlists"},
+            ],
+            [
+                {"text": "📁 Past Papers", "callback_data": "menu_files"},
+                {"text": "🔙 Back to Menu", "callback_data": "menu_main"},
+            ]
+        ]
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
+
+
+async def handle_callback_query(chat_id: str, data: str) -> None:
+    """Dispatches button taps from Telegram inline keyboards."""
+    if data == "menu_main":
+        await handle_menu_command(chat_id)
+    elif data == "menu_files":
+        await handle_files_command(chat_id, "ALL")
+    elif data == "files_cds":
+        await handle_files_command(chat_id, "CDS")
+    elif data == "files_capf":
+        await handle_files_command(chat_id, "CAPF")
+    elif data == "files_nda":
+        await handle_files_command(chat_id, "NDA")
+    elif data == "menu_news":
+        await handle_news_command(chat_id, "ALL")
+    elif data == "news_defence":
+        await handle_news_command(chat_id, "DEFENCE")
+    elif data == "news_national":
+        await handle_news_command(chat_id, "NATIONAL")
+    elif data == "menu_entries":
+        await handle_entries_info_command(chat_id)
+    elif data == "menu_books":
+        await handle_books_command(chat_id, "ALL")
+    elif data == "menu_playlists":
+        await handle_playlists_command(chat_id, "ALL")
+    elif data == "menu_practice":
+        await handle_practice_command(chat_id, "CDS")
+    elif data == "menu_oir":
+        await handle_oir_command(chat_id, count=20, time_limit=15)
+    elif data == "menu_gk":
+        await handle_gk_tip_command(chat_id)
+    elif data == "menu_workout":
+        await handle_workout_command(chat_id)
+    elif data == "menu_ssb":
+        await handle_ssb_track_command(chat_id)
+    elif data == "menu_stats":
+        await handle_user_stats_command(chat_id)
+    else:
+        await handle_menu_command(chat_id)
+
 

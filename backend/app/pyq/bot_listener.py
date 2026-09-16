@@ -10,11 +10,15 @@ import httpx
 from app.config import get_settings
 from app.database import engine
 from app.models.base import Base
-from app.notifier.telegram import _send
+from app.notifier.telegram import _send, answer_callback_query
 from app.pyq.bot_handlers import (
     handle_answer_submission,
     handle_books_command,
+    handle_callback_query,
+    handle_entries_info_command,
+    handle_files_command,
     handle_gk_tip_command,
+    handle_menu_command,
     handle_news_command,
     handle_oir_answer,
     handle_oir_command,
@@ -38,29 +42,16 @@ async def process_message(chat_id: str, text: str) -> None:
     text = text.strip()
     cmd = text.split()[0].lower() if text else ""
 
-    if cmd in ["/start", "/help"]:
-        msg = (
-            "🛡️ <b>FORCESWATCH — COMMAND MENU</b>\n\n"
-            "<b>Recruitment Alerts:</b>\n"
-            "• <i>Continuous 24/7 monitoring of UPSC, Army, Navy, IAF, AFCAT, Coast Guard, TA.</i>\n\n"
-            "<b>Written Exam PYQs & Analytics:</b>\n"
-            "• <code>/practice [CDS|AFCAT]</code> — Interactive question with instant evaluation\n"
-            "• <code>/trends</code> — 10-year official topic weightage report for CDS\n"
-            "• <code>/stats</code> — Your practice accuracy and identified weak topics\n\n"
-            "<b>SSB & OIR Preparation:</b>\n"
-            "• <code>/oir [count] [time]</code> — Timed OIR test tracking speed & accuracy separately\n"
-            "• <code>/wat</code> — 15-second Word Association flashcard drill\n"
-            "• <code>/srt</code> — Situation Reaction Test practical dilemma\n"
-            "• <code>/ssb</code> — Preparation roadmap for direct technical entries\n\n"
-            "<b>Curated Study Resources & Military Fitness:</b>\n"
-            "• <code>/books [CDS|AFCAT|NDA|CAPF]</code> — Vetted textbooks & study combos\n"
-            "• <code>/playlists [CDS|AFCAT]</code> — Verified YouTube full courses & video lectures\n"
-            "• <code>/gk</code> — Daily high-yield repeated PYQ flashcard\n"
-            "• <code>/workout</code> — Today's cadet physical readiness drill & PFT benchmarks\n\n"
-            "<b>Official Government Current Affairs:</b>\n"
-            "• <code>/news [DEFENCE|NATIONAL|ALL]</code> — Top briefings from NewsOnAir & DD News\n"
-        )
-        await _send(msg)
+    if cmd in ["/menu", "/start", "/help"]:
+        await handle_menu_command(chat_id)
+
+    elif cmd in ["/files", "/papers", "/file", "/paper"]:
+        parts = text.split()
+        exam = parts[1].upper() if len(parts) > 1 else "ALL"
+        await handle_files_command(chat_id, exam_code=exam)
+
+    elif cmd in ["/info", "/entries", "/entry"]:
+        await handle_entries_info_command(chat_id)
 
     elif cmd in ["/books", "/study"]:
         parts = text.split()
@@ -154,6 +145,22 @@ async def poll_bot() -> None:
                     data = resp.json()
                     for update in data.get("result", []):
                         offset = update["update_id"] + 1
+
+                        # 1. Handle inline keyboard button taps (callback_query)
+                        cb_query = update.get("callback_query")
+                        if cb_query:
+                            cq_id = cb_query.get("id")
+                            cb_data = cb_query.get("data", "")
+                            from_user = cb_query.get("from", {})
+                            chat_id = str(from_user.get("id", ""))
+                            if chat_id and cb_data:
+                                logger.info(f"Received inline tap '{cb_data}' from chat {chat_id}")
+                                if cq_id:
+                                    await answer_callback_query(cq_id)
+                                await handle_callback_query(chat_id, cb_data)
+                            continue
+
+                        # 2. Handle standard text commands (message)
                         msg = update.get("message", {})
                         chat = msg.get("chat", {})
                         chat_id = str(chat.get("id", ""))
