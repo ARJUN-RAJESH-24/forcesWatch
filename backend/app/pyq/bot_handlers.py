@@ -377,39 +377,89 @@ async def handle_srt_command(chat_id: str) -> None:
 # ─── Government Current Affairs Handlers ─────────────────────────────────────
 
 async def handle_news_command(chat_id: str, category_filter: str = "ALL") -> None:
-    """Sends latest official government news from NewsOnAir and DD News."""
-    async with AsyncSessionLocal() as session:
-        from app.models.news import NewsArticle
-        query = select(NewsArticle).order_by(NewsArticle.created_at.desc()).limit(7)
-        if category_filter.upper() != "ALL":
-            query = query.where(NewsArticle.category == category_filter.upper())
+    """Sends latest official government news from NewsOnAir, DD News, and PIB."""
+    from app.news.crawler import GovtNewsCrawler
+    crawler = GovtNewsCrawler()
+    articles = await crawler.get_recent_articles(category_filter=category_filter, limit=7)
 
-        res = await session.execute(query)
-        articles = list(res.scalars().all())
+    cat_upper = category_filter.upper()
+    title_suffix = f" ({cat_upper})" if cat_upper != "ALL" else ""
+    lines = [f"🇮🇳 <b>OFFICIAL DEFENCE & CURRENT AFFAIRS{title_suffix}</b>\n"]
 
     if not articles:
-        # Provide curated official briefings
-        articles_data = [
-            {"title": "DRDO successfully flight-tests new generation Akash-NG missile off Odisha coast", "cat": "DEFENCE", "src": "NewsOnAir"},
-            {"title": "Indian Navy deploys frontline guided missile destroyers in Arabian Sea for maritime security", "cat": "DEFENCE", "src": "DD News"},
-            {"title": "Prime Minister chairs high-level national infrastructure review meeting", "cat": "NATIONAL", "src": "PIB"},
-            {"title": "India and France conduct bilateral maritime exercise in Indian Ocean Region", "cat": "DEFENCE", "src": "NewsOnAir"},
+        lines.append("⚠️ <i>No news briefings available at the moment. Please try again shortly.</i>")
+    else:
+        for a in articles:
+            icon = "⚔️" if a.category == "DEFENCE" else "🌐" if a.category == "INTERNATIONAL" else "🏛️"
+            crit = " <b>[CRITICAL DEFENCE]</b>" if a.is_defence_critical else ""
+            date_str = f" • <i>{a.published_at}</i>" if a.published_at else ""
+            lines.append(
+                f"{icon} <b>[{a.category}]</b>{crit}\n"
+                f"<a href='{a.source_url}'>{a.title}</a>\n"
+                f"   <i>Source: {a.source_name}{date_str}</i>\n"
+            )
+
+    lines.append("<i>Sources: NewsOnAir (Akashvani), DD News, PIB, Ministry of Defence</i>")
+
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "⚔️ Defence", "callback_data": "news_defence"},
+                {"text": "🏛️ National", "callback_data": "news_national"},
+                {"text": "🌐 All Briefings", "callback_data": "menu_news"},
+            ],
+            [
+                {"text": "🔄 Refresh", "callback_data": f"refresh_news_{category_filter}"},
+                {"text": "🏠 Main Menu", "callback_data": "menu_main"},
+            ],
         ]
-        lines = ["🇮🇳 <b>OFFICIAL GOVERNMENT CURRENT AFFAIRS</b>\n"]
-        for a in articles_data:
-            icon = "⚔️" if a["cat"] == "DEFENCE" else "🏛️"
-            lines.append(f"{icon} <b>[{a['cat']}]</b> {a['title']}\n   <i>Source: {a['src']}</i>\n")
-        await _send("\n".join(lines))
-        return
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
 
-    lines = [f"🇮🇳 <b>OFFICIAL GOVERNMENT CURRENT AFFAIRS ({category_filter.upper()})</b>\n"]
-    for a in articles:
-        icon = "⚔️" if a.category == "DEFENCE" else "🌐" if a.category == "INTERNATIONAL" else "🏛️"
-        crit = " [CRITICAL DEFENCE]" if a.is_defence_critical else ""
-        lines.append(f"{icon} <b>[{a.category}]</b>{crit} <a href='{a.source_url}'>{a.title}</a>\n   <i>Source: {a.source_name}</i>\n")
 
-    lines.append("<i>Sources: NewsOnAir (Akashvani), DD News, PIB New India Samachar</i>")
-    await _send("\n".join(lines))
+async def handle_daily_news_briefing(chat_id: str) -> None:
+    """Dispatches the daily defence & current affairs morning capsule."""
+    from datetime import datetime, timezone
+    from app.news.crawler import GovtNewsCrawler
+
+    crawler = GovtNewsCrawler()
+    def_articles = await crawler.get_recent_articles(category_filter="DEFENCE", limit=4)
+    nat_articles = await crawler.get_recent_articles(category_filter="NATIONAL", limit=3)
+
+    today_str = datetime.now(timezone.utc).strftime("%d %B %Y")
+    lines = [
+        "🇮🇳 <b>DAILY CADET CURRENT AFFAIRS & DEFENCE CAPSULE</b>",
+        f"📅 <i>{today_str} • Authoritative Official Government Briefing</i>\n",
+    ]
+
+    if def_articles:
+        lines.append("⚔️ <b>DEFENCE & ARMED FORCES DEVELOPMENTS:</b>")
+        for a in def_articles:
+            crit = " ⚡" if a.is_defence_critical else ""
+            lines.append(f"• <a href='{a.source_url}'>{a.title}</a>{crit}\n  <i>Source: {a.source_name}</i>")
+        lines.append("")
+
+    if nat_articles:
+        lines.append("🏛️ <b>NATIONAL & STRATEGIC POLICY:</b>")
+        for a in nat_articles:
+            lines.append(f"• <a href='{a.source_url}'>{a.title}</a>\n  <i>Source: {a.source_name}</i>")
+        lines.append("")
+
+    lines.append("💡 <i>Essential for CDS / NDA / AFCAT General Knowledge & SSB Lecturette!</i>\n")
+    lines.append("<i>Tap below to browse categories or take today's practice question 👇</i>")
+
+    reply_markup = {
+        "inline_keyboard": [
+            [
+                {"text": "📰 More Defence News", "callback_data": "news_defence"},
+                {"text": "🎯 Daily PYQ Quiz", "callback_data": "menu_practice_CDS"},
+            ],
+            [
+                {"text": "🏠 Main Menu", "callback_data": "menu_main"},
+            ],
+        ]
+    }
+    await _send("\n".join(lines), chat_id=chat_id, reply_markup=reply_markup)
 
 
 # ─── Mission-Defence Curated Resources & Physical Fitness Handlers ───────────
@@ -1196,6 +1246,11 @@ async def handle_callback_query(chat_id: str, data: str) -> None:
         await handle_news_command(chat_id, "DEFENCE")
     elif data == "news_national":
         await handle_news_command(chat_id, "NATIONAL")
+    elif data.startswith("refresh_news_"):
+        cat = data.replace("refresh_news_", "")
+        from app.news.crawler import GovtNewsCrawler
+        await GovtNewsCrawler().crawl_and_sync()
+        await handle_news_command(chat_id, cat)
     elif data == "menu_entries":
         await handle_entries_info_command(chat_id)
     elif data in ["menu_books", "books_all"]:

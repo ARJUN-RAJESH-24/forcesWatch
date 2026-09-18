@@ -64,6 +64,17 @@ def start_scheduler() -> None:
         replace_existing=True,
     )
 
+    # Official government news crawler — runs every 3 hours
+    from app.news.crawler import GovtNewsCrawler
+    scheduler.add_job(
+        GovtNewsCrawler().crawl_and_sync,
+        trigger=IntervalTrigger(hours=3),
+        id="crawl_news",
+        name="Crawl Official News",
+        replace_existing=True,
+        misfire_grace_time=300,
+    )
+
     # Run all crawlers once immediately on startup
     scheduler.add_job(
         crawl_all,

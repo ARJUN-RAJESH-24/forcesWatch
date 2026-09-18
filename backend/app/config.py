@@ -2,13 +2,30 @@
 Application configuration — reads from environment variables / .env file.
 """
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+
+def _resolve_sqlite_path(url: str) -> str:
+    for prefix in ("sqlite+aiosqlite:///", "sqlite:///"):
+        if url.startswith(prefix):
+            rel_part = url[len(prefix):]
+            if rel_part.startswith("./") or not Path(rel_part).is_absolute():
+                abs_path = (_BASE_DIR / rel_part.lstrip("./")).resolve().as_posix()
+                return f"{prefix}{abs_path}"
+    return url
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=str(_BASE_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
 
     # Database
     database_url: str = Field(
@@ -19,6 +36,16 @@ class Settings(BaseSettings):
         default="sqlite:///./forceswatch.db",
         description="Sync SQLAlchemy URL (used by Alembic)",
     )
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        return _resolve_sqlite_path(v)
+
+    @field_validator("database_url_sync", mode="after")
+    @classmethod
+    def normalize_database_url_sync(cls, v: str) -> str:
+        return _resolve_sqlite_path(v)
 
     # App
     secret_key: str = Field(default="changeme")

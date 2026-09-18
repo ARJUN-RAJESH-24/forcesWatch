@@ -159,12 +159,17 @@ async def main() -> None:
         except Exception as e:
             logger.error(f"SSB ingestion error: {e}")
 
-    # 7. Dispatch Daily Cadet Workout & GK Flashcard (once per day)
+    # 7. Dispatch Daily Cadet News, Workout & GK Flashcard (once per day)
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if state.get("last_daily_briefing") != today_str and settings.telegram_enabled:
-        logger.info("Broadcasting daily cadet physical & GK flashcard briefing...")
+        logger.info("Broadcasting daily cadet news briefing, physical workout & GK flashcard...")
         try:
-            from app.pyq.bot_handlers import handle_gk_tip_command, handle_workout_command
+            from app.pyq.bot_handlers import (
+                handle_daily_news_briefing,
+                handle_gk_tip_command,
+                handle_workout_command,
+            )
+            await handle_daily_news_briefing(settings.telegram_chat_id)
             await handle_gk_tip_command(settings.telegram_chat_id)
             await handle_workout_command(settings.telegram_chat_id)
             state["last_daily_briefing"] = today_str

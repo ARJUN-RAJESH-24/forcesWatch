@@ -17,13 +17,9 @@ async def list_news(
     limit: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(NewsArticle).order_by(NewsArticle.created_at.desc())
-    if category.upper() != "ALL":
-        stmt = stmt.where(NewsArticle.category == category.upper())
-    stmt = stmt.limit(limit)
+    from app.news.crawler import GovtNewsCrawler
+    articles = await GovtNewsCrawler().get_recent_articles(category_filter=category, limit=limit)
 
-    res = await db.execute(stmt)
-    articles = res.scalars().all()
     return [
         {
             "id": str(a.id),
@@ -37,3 +33,11 @@ async def list_news(
         }
         for a in articles
     ]
+
+
+@router.post("/sync")
+async def sync_news():
+    """Triggers an on-demand scrape and sync of official government & defence news."""
+    from app.news.crawler import GovtNewsCrawler
+    new_count = await GovtNewsCrawler().crawl_and_sync()
+    return {"status": "ok", "new_articles_count": new_count}
