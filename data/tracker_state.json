@@ -1,6 +1,8 @@
 {
-  "last_run": "2026-09-27T13:31:40.327510+00:00",
+  "last_run": "2026-09-27T18:03:29.972388+00:00",
   "sources_status": {},
-  "seen_notifications": [],
+  "seen_notifications": [
+    "NAVY_SSC_ATC_https://www.joinindiannavy.gov.in"
+  ],
   "last_daily_briefing": "2026-09-27"
 }
