@@ -1,16 +1,24 @@
 {
-  "last_run": "2026-11-11T08:46:06.015040+00:00",
+  "last_run": "2026-11-11T17:40:12.535443+00:00",
   "sources_status": {},
   "seen_notifications": [
     "AFCAT_FLY_AFCAT 01/2026",
+    "AFCAT_FLY_AFCAT 01/2027",
     "AFCAT_FLY_https://careerairforce.gov.in",
     "AFCAT_GDT_AEL_AFCAT 01/2026",
+    "AFCAT_GDT_AEL_AFCAT 01/2027",
     "AFCAT_GD_ACCTS_AFCAT 01/2026",
+    "AFCAT_GD_ACCTS_AFCAT 01/2027",
     "AFCAT_GD_ADMIN_AFCAT 01/2026",
+    "AFCAT_GD_ADMIN_AFCAT 01/2027",
     "AFCAT_GD_EDU_AFCAT 01/2026",
+    "AFCAT_GD_EDU_AFCAT 01/2027",
     "AFCAT_GD_LOG_AFCAT 01/2026",
+    "AFCAT_GD_LOG_AFCAT 01/2027",
     "AFCAT_GD_MET_AFCAT 01/2026",
+    "AFCAT_GD_MET_AFCAT 01/2027",
     "AFCAT_GD_WPN_AFCAT 01/2026",
+    "AFCAT_GD_WPN_AFCAT 01/2027",
     "NAVY_SSC_ATC_https://www.joinindiannavy.gov.in"
   ],
   "last_daily_briefing": "2026-11-11"
